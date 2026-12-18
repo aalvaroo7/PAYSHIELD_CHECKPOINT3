@@ -1,0 +1,181 @@
+/* Visual system: editorial hierarchy, restrained surfaces, explicit alignment. */
+:root {
+  --ink: #161e3f;
+  --slate: #242f49;
+  --line: #384358;
+  --peach: #ffa586;
+  --red: #c51a2b;
+  --wine: #541a2e;
+  --paper: #f7f1ed;
+  --muted: #c6cbd4;
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+body { background: var(--ink); }
+a, button, input { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: 4px;
+}
+.section-label { color: var(--peach); font-size: .72rem; letter-spacing: .12em; }
+
+/* Landing: a confident two-column composition, not a collection of floating widgets. */
+.landing-page { background: var(--ink); }
+.topbar {
+  max-width: none;
+  min-height: 84px;
+  padding: 1.15rem clamp(1.5rem, 5vw, 5rem);
+  border-bottom: 1px solid var(--line);
+}
+.brand, .role-topbar .brand { gap: .75rem; font-size: 1.15rem; letter-spacing: -.05em; }
+.brand-symbol { border-radius: 2px; background: var(--peach); }
+.topbar nav { gap: clamp(1rem, 2.5vw, 2.5rem); font-size: .75rem; }
+.topbar-cta { border-radius: 2px; padding: .8rem 1rem; font-size: .75rem; }
+.topbar-cta:hover, .primary-cta:hover { background: var(--paper); }
+
+.hero {
+  max-width: none;
+  min-height: min(760px, calc(100svh - 84px));
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 42%);
+  gap: 5vw;
+  padding: clamp(5rem, 8vw, 9rem) clamp(1.5rem, 7vw, 8rem);
+  background: linear-gradient(90deg, var(--ink) 0%, var(--ink) 58%, var(--slate) 58%);
+}
+.hero-copy { max-width: 760px; }
+.hero h1 {
+  margin: 1.8rem 0 2rem;
+  font-size: clamp(3.6rem, 6.7vw, 7.7rem);
+  font-weight: 600;
+  letter-spacing: -.095em;
+  line-height: 1.04;
+}
+.hero h1 em, .about-section h2 em { color: var(--peach); }
+.hero-description { max-width: 34rem; color: var(--muted); font-size: .9rem; line-height: 1.85; }
+.hero-actions { margin-top: 3rem; }
+.primary-cta { border-radius: 2px; padding: 1rem 1.3rem; font-size: .75rem; }
+.text-cta { border-bottom: 1px solid var(--peach); padding-bottom: .35rem; font-size: .75rem; }
+
+.hero-art {
+  height: min(540px, 60vh);
+  min-height: 370px;
+  border: 1px solid #6b5262;
+  background:
+    linear-gradient(transparent 96%, rgba(255,255,255,.07) 96%),
+    linear-gradient(90deg, transparent 96%, rgba(255,255,255,.07) 96%),
+    linear-gradient(145deg, var(--slate) 0%, var(--wine) 67%, var(--red) 100%);
+  background-size: 56px 56px, 56px 56px, auto;
+  overflow: hidden;
+}
+.hero-art::before {
+  content: "PAYSHIELD / 01";
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  color: var(--peach);
+  font-size: .7rem;
+  letter-spacing: .14em;
+}
+.hero-art::after {
+  content: "REVISAR\A ANTES DE\A APROBAR.";
+  white-space: pre;
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+  color: var(--paper);
+  font-size: clamp(2.5rem, 4vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: -.09em;
+  line-height: 1.05;
+}
+.art-glow, .orbit, .signal-card, .art-word { display: none; }
+
+.feature-strip {
+  max-width: none;
+  gap: 0;
+  padding: 0 clamp(1.5rem, 7vw, 8rem);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+}
+.feature-strip > div {
+  min-height: 210px;
+  padding: 2.5rem clamp(1rem, 3vw, 3rem);
+  border-right: 1px solid var(--line);
+  background: transparent;
+}
+.feature-strip > div:first-child { padding-left: 0; }
+.feature-strip > div:last-child { border-right: 0; }
+.feature-number { margin-bottom: 1.3rem; color: var(--peach); }
+.feature-strip strong { font-size: 1.05rem; }
+.feature-strip p { max-width: 18rem; color: var(--muted); font-size: .76rem; }
+
+.about-section { max-width: none; padding: 8rem clamp(1.5rem, 7vw, 8rem); background: var(--slate); }
+.about-section h2 { font-weight: 600; }
+.about-section > p:last-child { color: var(--muted); font-size: .82rem; }
+.contact-section { max-width: none; padding: 3rem clamp(1.5rem, 7vw, 8rem); background: var(--slate); }
+.landing-page footer { max-width: none; padding: 2rem clamp(1.5rem, 7vw, 8rem); border-top: 1px solid var(--line); }
+
+.login-panel {
+  max-width: 520px;
+  margin: 6rem auto;
+  padding: clamp(2rem, 5vw, 3.5rem);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--slate);
+  box-shadow: none;
+  scroll-margin-top: 2rem;
+}
+.login-panel h2 { margin: 1.5rem 0 1rem; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; }
+.panel-copy { max-width: 30rem; color: var(--muted); font-size: .78rem; }
+.login-panel label { font-size: .76rem; }
+.login-panel input { border-bottom-color: #667084; font-size: .9rem; }
+.login-button { border-radius: 2px; font-size: .8rem; }
+.demo-hint { color: var(--muted); font-size: .68rem; }
+
+/* Role pages: consistent workspace, differentiated through restrained accents. */
+.role-page { background: var(--ink); }
+.role-topbar { min-height: 84px; border-bottom: 1px solid var(--line); }
+.role-main { max-width: 1440px; padding-top: clamp(4rem, 8vw, 8rem); }
+.role-main h1 { max-width: 980px; font-size: clamp(3.2rem, 6vw, 6rem); line-height: 1.05; }
+.role-subtitle { color: var(--muted); font-size: .9rem; }
+.role-grid { gap: 0; margin-top: 4.5rem; border: 1px solid var(--line); }
+.role-card, .role-hero-card {
+  min-height: 260px;
+  padding: 2rem;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--slate);
+  box-shadow: none;
+}
+.role-grid > :last-child { border-right: 0; }
+.role-hero-card, .operator-page .role-hero-card, .admin-page .role-hero-card,
+.approver-page .role-hero-card, .auditor-page .role-hero-card { background: var(--slate); color: var(--paper); }
+.role-card strong, .role-hero-card strong { font-size: clamp(2rem, 4vw, 3.2rem); }
+.role-card button, .role-hero-card button { border-radius: 2px; color: var(--peach); border-color: var(--peach); }
+.role-card button:hover, .role-hero-card button:hover { color: var(--ink); background: var(--peach); }
+.user-chip b { border-radius: 2px; }
+.permission-note { max-width: 850px; margin-top: 2.5rem; padding-left: 1.5rem; color: var(--muted); }
+.role-footer { border-top: 1px solid var(--line); }
+.operator-page .role-main { border-top: 3px solid var(--red); }
+.approver-page .role-main { border-top: 3px solid var(--peach); }
+.auditor-page .role-main { border-top: 3px solid var(--line); }
+.admin-page .role-main { border-top: 3px solid var(--wine); }
+
+@media (max-width: 850px) {
+  .hero { display: block; min-height: auto; background: var(--ink); }
+  .hero-art { min-height: 300px; height: 330px; margin-top: 4rem; }
+  .feature-strip { grid-template-columns: 1fr; }
+  .feature-strip > div, .feature-strip > div:first-child {
+    min-height: auto;
+    padding: 2rem 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .feature-strip > div:last-child { border-bottom: 0; }
+  .role-grid { grid-template-columns: 1fr; }
+  .role-card, .role-hero-card { min-height: 220px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .role-grid > :last-child { border-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
