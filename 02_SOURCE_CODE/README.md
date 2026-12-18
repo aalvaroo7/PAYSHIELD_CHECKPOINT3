@@ -18,7 +18,7 @@ API: `http://localhost:8000/health`
 Todos los usuarios usan la contraseña local `DemoPassword-OnlyForLocal`:
 
 | Email | Rol | Permisos previstos |
-|---|---|---|
+| --- | --- | --- |
 | `admin@demo.local` | `ADMIN` | Gestionar usuarios y proveedores; consultar actividad y revisar solicitudes ajenas. |
 | `operator@demo.local` | `OPERATOR` | Consultar proveedores y crear/enviar solicitudes; no aprobar ni verificar las propias. |
 | `approver@demo.local` | `APPROVER` | Revisar, verificar, aprobar o rechazar solicitudes de otros usuarios. |
