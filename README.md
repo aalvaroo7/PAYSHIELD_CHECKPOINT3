@@ -5,6 +5,7 @@
 Desde esta carpeta y con Docker Desktop iniciado:
 
 ```powershell
+cd 02_SOURCE_CODE
 docker compose up -d --build
 docker compose run --rm backend alembic upgrade head
 docker compose run --rm backend python -m scripts.seed_demo
