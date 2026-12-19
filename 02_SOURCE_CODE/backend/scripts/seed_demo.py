@@ -1,34 +1,98 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.db.session import SessionLocal
-from app.models.entities import Organization, User
+from app.db.tenancy import select_in_organization
+from app.models.entities import Organization, Supplier, User
+from app.schemas.suppliers import BankAccountVerification, SupplierCreate
+from app.services.suppliers import create_supplier, verify_bank_account
+
+DEMO_PASSWORD = "DemoPassword-OnlyForLocal"
+
+
+def get_or_create_organization(db: Session, name: str) -> Organization:
+    organization = db.scalar(select(Organization).where(Organization.name == name))
+    if organization is None:
+        organization = Organization(name=name, created_at=datetime.now(timezone.utc))
+        db.add(organization)
+        db.flush()
+    return organization
+
+
+def get_or_create_user(db: Session, organization: Organization, full_name: str, email: str, role: str) -> User:
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None:
+        user = User(
+            organization_id=organization.id,
+            full_name=full_name,
+            email=email,
+            password_hash=hash_password(DEMO_PASSWORD),
+            role=role,
+            created_at=datetime.now(timezone.utc),
+        )
+        db.add(user)
+        db.flush()
+    return user
+
+
+def seed_supplier(db: Session, admin: User, data: SupplierCreate, verifier: User | None = None) -> None:
+    existing = select_in_organization(Supplier, admin.organization_id).where(
+        Supplier.supplier_code == data.supplier_code
+    )
+    if db.scalar(existing) is not None:
+        return
+    supplier = create_supplier(db, admin, data)
+    if verifier is not None:
+        verification = BankAccountVerification(
+            verification_method="KNOWN_CONTACT_CHANNEL", note="Comprobación simulada para la demo."
+        )
+        verify_bank_account(db, verifier, supplier.id, verification)
 
 
 def seed_demo() -> None:
+    """Create synthetic data. The IBANs are fictitious: their check digits (00) are not valid."""
     db = SessionLocal()
     try:
-        organization = db.scalar(select(Organization).where(Organization.name == "PayShield Demo"))
-        if organization is None:
-            organization = Organization(name="PayShield Demo", created_at=datetime.now(timezone.utc))
-            db.add(organization)
-            db.flush()
-        users = [
-            ("Admin Demo", "admin@demo.local", "ADMIN"),
-            ("Operador Demo", "operator@demo.local", "OPERATOR"),
-            ("Aprobador Demo", "approver@demo.local", "APPROVER"),
-            ("Auditor Demo", "auditor@demo.local", "AUDITOR"),
-        ]
-        for full_name, email, role in users:
-            if db.scalar(select(User).where(User.email == email)) is None:
-                db.add(User(organization_id=organization.id, full_name=full_name, email=email, password_hash=hash_password("DemoPassword-OnlyForLocal"), role=role, created_at=datetime.now(timezone.utc)))
+        demo = get_or_create_organization(db, "PayShield Demo")
+        admin = get_or_create_user(db, demo, "Admin Demo", "admin@demo.local", "ADMIN")
+        get_or_create_user(db, demo, "Operador Demo", "operator@demo.local", "OPERATOR")
+        approver = get_or_create_user(db, demo, "Aprobador Demo", "approver@demo.local", "APPROVER")
+        get_or_create_user(db, demo, "Auditor Demo", "auditor@demo.local", "AUDITOR")
+
+        # Second organization: shows that each company only sees its own data.
+        other = get_or_create_organization(db, "Otra Empresa Demo")
+        other_admin = get_or_create_user(db, other, "Admin Otra Empresa", "admin@otra.local", "ADMIN")
         db.commit()
+
+        verified = SupplierCreate(
+            supplier_code="SUP-001",
+            legal_name="Suministros Ficticios S.L.",
+            contact_email="contacto@suministros.invalid",
+            bank_account_holder="Suministros Ficticios S.L.",
+            bank_iban="ES0000000000000000001234",
+        )
+        unverified = SupplierCreate(
+            supplier_code="SUP-002",
+            legal_name="Transportes Inventados S.A.",
+            contact_email="facturas@transportes.invalid",
+            bank_account_holder="Transportes Inventados S.A.",
+            bank_iban="ES0000000000000000005678",
+        )
+        foreign = SupplierCreate(
+            supplier_code="SUP-001",
+            legal_name="Proveedor de Otra Empresa S.L.",
+            bank_account_holder="Proveedor de Otra Empresa S.L.",
+            bank_iban="ES0000000000000000009999",
+        )
+        seed_supplier(db, admin, verified, verifier=approver)
+        seed_supplier(db, admin, unverified)
+        seed_supplier(db, other_admin, foreign)
     finally:
         db.close()
 
 
 if __name__ == "__main__":
     seed_demo()
-

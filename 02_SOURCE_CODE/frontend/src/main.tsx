@@ -1,6 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { SuppliersPage } from "./features/suppliers/SuppliersPage";
+import { apiRequest, session, SESSION_EXPIRED_EVENT } from "./lib/api";
 import { AdminPage } from "./pages/AdminPage";
 import { ApproverPage } from "./pages/ApproverPage";
 import { AuditorPage } from "./pages/AuditorPage";
@@ -8,22 +10,11 @@ import { OperatorPage } from "./pages/OperatorPage";
 import "./styles/base.css";
 import "./styles/landing.css";
 import "./styles/refinement.css";
+import "./styles/suppliers.css";
 
 type Role = "ADMIN" | "OPERATOR" | "APPROVER" | "AUDITOR";
 type User = { full_name: string; email: string; role: Role; organization_id: string };
 type LoginResponse = { access_token: string; user: User };
-type ApiErrorPayload = { detail?: string | Array<{ msg?: string }> | Record<string, unknown>; error?: { message?: string } };
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
-
-function getApiErrorMessage(payload: unknown, status: number): string {
-  if (typeof payload === "object" && payload !== null) {
-    const data = payload as ApiErrorPayload;
-    if (typeof data.detail === "string") return data.detail;
-    if (Array.isArray(data.detail)) return data.detail.map((item) => item.msg ?? "Datos no válidos").join(". ");
-    if (data.error?.message) return data.error.message;
-  }
-  return `No se pudo iniciar sesión (HTTP ${status})`;
-}
 
 function LoginPanel({ onLogin }: { onLogin: (user: User, token: string) => void }) {
   const [email, setEmail] = useState("operator@demo.local");
@@ -36,10 +27,8 @@ function LoginPanel({ onLogin }: { onLogin: (user: User, token: string) => void 
     setError("");
     setIsLoading(true);
     try {
-      const response = await fetch(`${API_URL}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
-      const data = (await response.json()) as LoginResponse | { detail?: string };
-      if (!response.ok) throw new Error(getApiErrorMessage(data, response.status));
-      onLogin((data as LoginResponse).user, (data as LoginResponse).access_token);
+      const data = await apiRequest<LoginResponse>("/auth/login", { method: "POST", body: { email, password } });
+      onLogin(data.user, data.access_token);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "No se pudo conectar con la API");
     } finally {
@@ -67,8 +56,23 @@ function LandingPage({ onLogin }: { onLogin: (user: User, token: string) => void
   </div>;
 }
 
+function useLocationHash(): string {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    function handleHashChange() {
+      setHash(window.location.hash);
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+  return hash;
+}
+
 function RolePage({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const hash = useLocationHash();
   const commonProps = { user, onLogout };
+  if (hash === "#/proveedores") return <SuppliersPage {...commonProps} />;
   if (user.role === "ADMIN") return <AdminPage {...commonProps} />;
   if (user.role === "APPROVER") return <ApproverPage {...commonProps} />;
   if (user.role === "AUDITOR") return <AuditorPage {...commonProps} />;
@@ -78,15 +82,19 @@ function RolePage({ user, onLogout }: { user: User; onLogout: () => void }) {
 function App() {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
-    const token = localStorage.getItem("payshield_token");
-    if (!token) return;
-    fetch(`${API_URL}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(async (response) => response.ok ? (await response.json()) as User : null)
-      .then((currentUser) => currentUser ? setUser(currentUser) : localStorage.removeItem("payshield_token"))
-      .catch(() => localStorage.removeItem("payshield_token"));
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleLogout);
+    if (session.getToken()) apiRequest<User>("/auth/me").then(setUser).catch(() => session.clear());
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleLogout);
   }, []);
-  function handleLogin(nextUser: User, token: string) { localStorage.setItem("payshield_token", token); setUser(nextUser); }
-  function handleLogout() { localStorage.removeItem("payshield_token"); setUser(null); }
+  function handleLogin(nextUser: User, token: string) {
+    session.start(token);
+    window.location.hash = "#/panel";
+    setUser(nextUser);
+  }
+  function handleLogout() {
+    session.clear();
+    setUser(null);
+  }
   return user ? <RolePage user={user} onLogout={handleLogout} /> : <LandingPage onLogin={handleLogin} />;
 }
 
