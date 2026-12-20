@@ -101,7 +101,18 @@ export function App() {
     // Earlier versions kept the token here.
     localStorage.removeItem("payshield_token");
     apiRequest<User>("/auth/me").then(setUser).catch(() => undefined).finally(() => setIsChecking(false));
-    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+
+    // All the tabs of a browser share the session: another person may have logged in from a different one.
+    function handleFocus() {
+      apiRequest<User>("/auth/me")
+        .then((latest) => setUser((current) => (current?.id === latest.id ? current : latest)))
+        .catch(() => undefined);
+    }
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, []);
 
   function handleLogin(nextUser: User) {
@@ -124,6 +135,6 @@ export function App() {
   if (isChecking) return <div className="landing-page session-check" aria-busy="true" />;
   const isLanding = hash === "#/inicio" || (hash !== "" && !hash.startsWith("#/"));
   return user && !isLanding
-    ? <RolePage user={user} hash={hash} onLogout={handleLogout} />
+    ? <RolePage key={user.id} user={user} hash={hash} onLogout={handleLogout} />
     : <LandingPage user={user} onLogin={handleLogin} />;
 }

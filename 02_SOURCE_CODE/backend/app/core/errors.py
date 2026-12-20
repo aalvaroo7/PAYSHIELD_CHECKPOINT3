@@ -3,6 +3,7 @@ import logging
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import FRONTEND_ORIGIN
@@ -72,6 +73,11 @@ def handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResp
     return error_response(422, "VALIDATION_ERROR", "Revisa los datos introducidos.", {"fields": fields})
 
 
+def handle_data_error(_: Request, __: DataError) -> JSONResponse:
+    """Values that PostgreSQL cannot store, such as null characters or numbers out of range."""
+    return error_response(422, "VALIDATION_ERROR", "Revisa los datos introducidos: hay un valor no admitido.")
+
+
 def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.error("Unexpected error: %s %s (%s)", request.method, request.url.path, type(exc).__name__)
     return error_response(500, "INTERNAL_ERROR", "Se ha producido un error inesperado.")
@@ -91,4 +97,5 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(DomainError, handle_domain_error)
     app.add_exception_handler(StarletteHTTPException, handle_http_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)
+    app.add_exception_handler(DataError, handle_data_error)
     app.add_exception_handler(Exception, handle_unexpected_error)

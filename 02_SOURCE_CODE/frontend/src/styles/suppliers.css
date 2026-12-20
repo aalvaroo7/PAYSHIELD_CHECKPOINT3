@@ -76,6 +76,7 @@
 
 @media (max-width: 850px) {
   .role-topbar { flex-wrap: wrap; gap: 1rem; }
+  .role-nav { flex-wrap: wrap; gap: .5rem 1.25rem; }
 }
 
 .payments-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; }

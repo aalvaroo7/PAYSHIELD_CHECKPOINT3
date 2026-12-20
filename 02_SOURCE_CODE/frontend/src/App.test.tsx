@@ -93,3 +93,15 @@ test("una sesión caducada devuelve al inicio", async () => {
   await userEvent.click(screen.getByRole("link", { name: "Solicitudes" }));
   expect(await screen.findByRole("button", { name: /Identificarse/ })).toBeTruthy();
 });
+
+test("al volver a la pestaña se muestra a quien ha entrado desde otra", async () => {
+  const api = mockApi(OPERATOR);
+  render(<App />);
+  await screen.findByText("Operador Demo");
+
+  const approver = { ...OPERATOR, id: "2", full_name: "Aprobador Demo", role: "APPROVER" };
+  api.mockImplementation(async (url) => Response.json(url.endsWith("/auth/me") ? approver : SUMMARY));
+  window.dispatchEvent(new Event("focus"));
+  expect(await screen.findByText("Aprobador Demo")).toBeTruthy();
+  expect(screen.queryByText("Operador Demo")).toBeNull();
+});

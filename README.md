@@ -17,6 +17,10 @@ Para cambiar puertos o conservar las sesiones al reiniciar, copia `.env.example`
 
 ## Autenticación demo
 
+El formulario de acceso aparece relleno con el operador y su contraseña. Es intencionado, para agilizar la presentación: son cuentas ficticias y la contraseña ya es pública en este repositorio. Debe retirarse antes de cualquier uso real.
+
+Todas las pestañas de un navegador comparten la sesión. Para enseñar varios roles a la vez, usa una ventana de incógnito u otro navegador para cada uno.
+
 Todos los usuarios usan la contraseña local `DemoPassword-OnlyForLocal`:
 
 | Email | Rol | Permisos previstos |
