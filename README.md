@@ -62,7 +62,34 @@ Pruebas del backend (usan una base de datos aparte, `payshield_test`, que se rec
 
 ```powershell
 docker compose run --rm backend pytest
+docker compose run --rm backend ruff check --no-cache .
 ```
+
+Pruebas del frontend, con la aplicación iniciada:
+
+```powershell
+docker compose exec frontend npm run lint
+docker compose exec frontend npm test
+```
+
+Recorrido completo en el navegador. Necesita Node 22, la aplicación iniciada y los datos de demo, a los que añade dos facturas `E2E-…`. Si cambiaste el puerto del frontend, indícalo en la variable `E2E_URL`:
+
+```powershell
+cd frontend
+npm ci
+npx playwright install chromium
+npm run e2e
+```
+
+GitHub Actions repite todas estas comprobaciones en cada Pull Request (`.github/workflows/ci.yml`).
+
+Rendimiento (NFR-PERF-01), en una organización aparte de la de demo:
+
+```powershell
+docker compose exec backend python -m scripts.measure_performance
+```
+
+Resultado del 20/12/2026: p95 de 0,18 s en la operación más lenta (iniciar sesión) y de 0,07 s en el conjunto, con 1.000 solicitudes y 10 usuarios simultáneos; el objetivo es menos de 2 s. Medido en un Apple M5 con 10 núcleos, con Docker y el servidor de desarrollo, y con el cliente en el mismo equipo. No representa un entorno de producción.
 
 Para detener los servicios:
 

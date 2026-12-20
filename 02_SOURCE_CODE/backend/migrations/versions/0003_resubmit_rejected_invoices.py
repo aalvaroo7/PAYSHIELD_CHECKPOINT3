@@ -1,6 +1,6 @@
 """Allow an invoice to be presented again once its previous request has been rejected."""
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "0003_resubmit_rejected"
 down_revision = "0002_accounts_and_approvals"

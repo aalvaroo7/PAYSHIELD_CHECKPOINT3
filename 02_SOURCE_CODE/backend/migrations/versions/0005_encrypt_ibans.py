@@ -19,8 +19,8 @@ def upgrade() -> None:
         op.add_column(table, sa.Column(f"{column}_fingerprint", sa.String(64)))
         for row in connection.execute(sa.text(f"SELECT id, {column} AS iban FROM {table}")).all():
             connection.execute(
-                sa.text(f"UPDATE {table} SET {column} = :encrypted, {column}_fingerprint = :fingerprint WHERE id = :id"),
-                {"id": row.id, "encrypted": encrypt(row.iban), "fingerprint": fingerprint(row.iban)},
+                sa.text(f"UPDATE {table} SET {column} = :iban, {column}_fingerprint = :fingerprint WHERE id = :id"),
+                {"id": row.id, "iban": encrypt(row.iban), "fingerprint": fingerprint(row.iban)},
             )
         op.alter_column(table, f"{column}_fingerprint", existing_type=sa.String(64), nullable=False)
 
@@ -30,7 +30,8 @@ def downgrade() -> None:
     for table, column in COLUMNS:
         for row in connection.execute(sa.text(f"SELECT id, {column} AS iban FROM {table}")).all():
             connection.execute(
-                sa.text(f"UPDATE {table} SET {column} = :iban WHERE id = :id"), {"id": row.id, "iban": decrypt(row.iban)}
+                sa.text(f"UPDATE {table} SET {column} = :iban WHERE id = :id"),
+                {"id": row.id, "iban": decrypt(row.iban)},
             )
         op.drop_column(table, f"{column}_fingerprint")
         op.alter_column(table, column, type_=sa.String(34), existing_type=sa.String(120), existing_nullable=False)
