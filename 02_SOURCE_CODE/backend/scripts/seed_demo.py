@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -6,9 +7,11 @@ from sqlalchemy.orm import Session
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.db.tenancy import select_in_organization
-from app.models.entities import Organization, Supplier, User
+from app.models.entities import Organization, PaymentRequest, Supplier, User
+from app.schemas.payment_requests import PaymentRequestCreate, normalize_invoice_number
 from app.schemas.suppliers import BankAccountCreate, BankAccountVerification, SupplierCreate
 from app.services.bank_accounts import verify_account
+from app.services.payment_requests import create_request, submit_request
 from app.services.suppliers import create_supplier
 
 DEMO_PASSWORD = "DemoPassword-OnlyForLocal"
@@ -55,6 +58,33 @@ def seed_supplier(db: Session, operator: User, data: SupplierCreate, verifier: U
         verify_account(db, verifier, supplier, supplier.bank_accounts[0].id, verification)
 
 
+def seed_request(
+    db: Session, operator: User, supplier_code: str, invoice_number: str, amount: str, iban: str, *, submit: bool = True
+) -> None:
+    supplier = db.scalar(
+        select_in_organization(Supplier, operator.organization_id).where(Supplier.supplier_code == supplier_code)
+    )
+    existing = select_in_organization(PaymentRequest, operator.organization_id).where(
+        PaymentRequest.supplier_id == supplier.id,
+        PaymentRequest.invoice_number_normalized == normalize_invoice_number(invoice_number),
+    )
+    if db.scalar(existing) is not None:
+        return
+    data = PaymentRequestCreate(
+        supplier_id=supplier.id,
+        invoice_number=invoice_number,
+        amount=Decimal(amount),
+        currency="EUR",
+        invoice_date=date(2026, 12, 1),
+        due_date=date(2026, 12, 31),
+        beneficiary_iban=iban,
+        description="Factura ficticia para la demo.",
+    )
+    request = create_request(db, operator, data)
+    if submit:
+        submit_request(db, operator, request.id)
+
+
 def seed_demo() -> None:
     """Create synthetic data. The IBANs are fictitious: their check digits (00) are not valid."""
     db = SessionLocal()
@@ -98,6 +128,13 @@ def seed_demo() -> None:
         seed_supplier(db, operator, verified, verifier=approver)
         seed_supplier(db, operator, unverified)
         seed_supplier(db, other_admin, foreign)
+
+        # One request per situation: draft, one approval, two approvals (R04), IBAN mismatch (R02), unverified (R01).
+        seed_request(db, operator, "SUP-001", "DEMO-001", "320.00", "ES0000000000000000001234", submit=False)
+        seed_request(db, operator, "SUP-001", "DEMO-002", "1250.00", "ES0000000000000000001234")
+        seed_request(db, operator, "SUP-001", "DEMO-003", "8500.00", "ES0000000000000000001234")
+        seed_request(db, operator, "SUP-001", "DEMO-004", "2400.00", "ES0000000000000000006666")
+        seed_request(db, operator, "SUP-002", "DEMO-005", "780.00", "ES0000000000000000005678")
     finally:
         db.close()
 

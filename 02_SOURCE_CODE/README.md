@@ -27,7 +27,7 @@ Todos los usuarios usan la contraseña local `DemoPassword-OnlyForLocal`:
 | `auditor@demo.local` | `AUDITOR` | Consultar proveedores, solicitudes e historial; sin modificaciones. |
 | `admin@otra.local` | `ADMIN` | Administra una segunda organización; sirve para comprobar el aislamiento de datos. |
 
-El backend aplica las migraciones al arrancar; el seed se ejecuta después y también crea proveedores ficticios. Los paneles de cada rol son preliminares y sus cifras son ilustrativas, salvo el número de proveedores. La API de solicitudes todavía no está implementada.
+El backend aplica las migraciones al arrancar; el seed se ejecuta después y también crea proveedores y solicitudes ficticias, una por cada situación: borrador, pendiente, doble aprobación y bloqueadas. Los paneles de cada rol son preliminares y sus cifras son ilustrativas, salvo el número de proveedores y el de solicitudes del operador. La aprobación y el rechazo de solicitudes todavía no están implementados.
 
 Endpoints implementados:
 
@@ -38,8 +38,14 @@ Endpoints implementados:
 - `GET /api/v1/suppliers/{id}/bank-accounts`: historial de cuentas, todos los roles.
 - `POST /api/v1/suppliers/{id}/bank-accounts`: registrar una cuenta o solicitar un cambio, `ADMIN` u `OPERATOR`.
 - `POST /api/v1/suppliers/{id}/bank-accounts/{account_id}/verification`: verificar o rechazar, `APPROVER` distinto de quien la registró.
+- `GET /api/v1/payment-requests` (`status`, `supplier_id`, `limit`, `offset`) y `GET /api/v1/payment-requests/{id}`: todos los roles.
+- `POST /api/v1/payment-requests`: crear un borrador, `ADMIN` u `OPERATOR`.
+- `PATCH /api/v1/payment-requests/{id}` y `POST /api/v1/payment-requests/{id}/submit`: editar o enviar un borrador, solo quien lo creó.
+- `POST /api/v1/payment-requests/{id}/reassess`: reevaluar una solicitud bloqueada, `ADMIN` u `OPERATOR`.
 
-Cada usuario accede solo a los proveedores de su organización y el IBAN se devuelve enmascarado. Una cuenta nueva queda pendiente y no sustituye a la activa hasta que se verifica; si se rechaza, la anterior sigue activa. La verificación es una declaración interna: PayShield no consulta al banco.
+Al enviar una solicitud se aplican las reglas: R01 (proveedor sin cuenta verificada) y R02 (IBAN distinto del verificado) la bloquean; R04 exige dos aprobaciones si el importe alcanza el umbral, 5.000 € por defecto. R03 impide registrar dos veces la misma factura de un proveedor (HTTP 409), sin distinguir mayúsculas, espacios ni signos; si la anterior fue rechazada, se puede volver a presentar.
+
+Cada usuario accede solo a los datos de su organización y el IBAN se devuelve enmascarado. Una cuenta nueva queda pendiente y no sustituye a la activa hasta que se verifica; si se rechaza, la anterior sigue activa. La verificación es una declaración interna: PayShield no consulta al banco.
 
 La contraseña se almacena con Argon2id y el acceso devuelve un token JWT con expiración. Los permisos se validan en backend; el frontend solo refleja la identidad y el rol.
 

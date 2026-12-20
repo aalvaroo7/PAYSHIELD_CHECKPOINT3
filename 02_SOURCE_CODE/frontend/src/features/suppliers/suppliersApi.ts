@@ -46,6 +46,16 @@ export function listSuppliers(params: { search?: string; limit: number; offset?:
   return apiRequest(`/suppliers?${query}`);
 }
 
+/** Every supplier of the organization, for selectors. The API returns at most 100 per page. */
+export async function listAllSuppliers(): Promise<Supplier[]> {
+  const suppliers: Supplier[] = [];
+  for (;;) {
+    const page = await listSuppliers({ limit: 100, offset: suppliers.length });
+    suppliers.push(...page.items);
+    if (page.items.length === 0 || suppliers.length >= page.total) return suppliers;
+  }
+}
+
 export function createSupplier(data: SupplierCreate): Promise<Supplier> {
   return apiRequest("/suppliers", { method: "POST", body: data });
 }

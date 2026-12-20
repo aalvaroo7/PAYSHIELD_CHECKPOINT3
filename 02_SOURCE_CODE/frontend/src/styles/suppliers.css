@@ -3,8 +3,8 @@
 .role-nav a:hover { color: var(--peach); }
 .role-nav a[aria-current="page"] { color: var(--paper); border-bottom-color: var(--peach); }
 
-.suppliers-page .role-main { padding-top: 3.5rem; border-top: 3px solid var(--peach); }
-.suppliers-page .role-main h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); }
+.suppliers-page .role-main, .payments-page .role-main { padding-top: 3.5rem; border-top: 3px solid var(--peach); }
+.suppliers-page .role-main h1, .payments-page .role-main h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); }
 
 .primary-button, .secondary-button {
   padding: .7rem 1rem;
@@ -23,7 +23,7 @@
 .suppliers-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin: 3rem 0 1.5rem; }
 .suppliers-toolbar form { display: flex; flex: 1; gap: .5rem; max-width: 480px; }
 .suppliers-toolbar input { flex: 1; min-width: 0; }
-.suppliers-toolbar input, .supplier-dialog input, .supplier-dialog select, .supplier-dialog textarea {
+.suppliers-toolbar input, .suppliers-toolbar select, .supplier-dialog input, .supplier-dialog select, .supplier-dialog textarea {
   padding: .7rem .8rem;
   border: 1px solid #667084;
   border-radius: 2px;
@@ -77,3 +77,16 @@
 @media (max-width: 850px) {
   .role-topbar { flex-wrap: wrap; gap: 1rem; }
 }
+
+.payments-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; }
+.payments-toolbar label { color: var(--muted); font-size: .72rem; }
+.payments-toolbar select { display: block; max-width: 280px; margin-top: .35rem; }
+.suppliers-table .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.account-status.blocked { border-color: var(--red); background: var(--wine); }
+.account-status.waiting { border-color: var(--peach); }
+.request-details { display: grid; grid-template-columns: auto 1fr; gap: .6rem 1.25rem; margin: 0 0 1.5rem; font-size: .8rem; }
+.request-details dt { color: var(--muted); }
+.request-details dd { margin: 0; overflow-wrap: anywhere; }
+.request-findings { margin: 1rem 0; padding: 0; list-style: none; font-size: .8rem; line-height: 1.6; }
+.request-findings li { margin-bottom: .6rem; padding: .75rem 1rem; border-left: 3px solid var(--peach); background: var(--ink); }
+.request-findings li.blocking { border-left-color: var(--red); background: var(--wine); }
