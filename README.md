@@ -1,5 +1,7 @@
 # PayShield
 
+Resumen de todos los cambios, estado del proyecto y correcciones pendientes en los PDF: `01_DOCUMENTACION/Cambios_en_codigo_y_documentacion.md` (también en PDF).
+
 ## Desarrollo local
 
 Desde esta carpeta y con Docker Desktop iniciado:

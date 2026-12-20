@@ -75,4 +75,4 @@ Los fallos descritos se detectaron durante el desarrollo, al contrastar la espec
 
 ## Pendiente
 
-Los PDF 02, 04 y 05 deben incorporar estas reglas antes de la entrega final. También conviene citarlas en el Testing Report y en la presentación.
+Los PDF 02, 04 y 05 deben incorporar estas reglas antes de la entrega final. El texto propuesto para cada uno está en `Cambios_en_codigo_y_documentacion.md`. También conviene citarlas en el Testing Report y en la presentación.
