@@ -1,6 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AuditPage } from "./features/audit/AuditPage";
+import { OrganizationPage } from "./features/organization/OrganizationPage";
 import { PaymentsPage } from "./features/payments/PaymentsPage";
 import { SuppliersPage } from "./features/suppliers/SuppliersPage";
 import { apiRequest, session, SESSION_EXPIRED_EVENT } from "./lib/api";
@@ -75,6 +77,8 @@ function RolePage({ user, onLogout }: { user: User; onLogout: () => void }) {
   const commonProps = { user, onLogout };
   if (hash === "#/proveedores") return <SuppliersPage {...commonProps} />;
   if (hash === "#/solicitudes") return <PaymentsPage {...commonProps} />;
+  if (hash === "#/auditoria" && (user.role === "ADMIN" || user.role === "AUDITOR")) return <AuditPage {...commonProps} />;
+  if (hash === "#/organizacion" && user.role === "ADMIN") return <OrganizationPage {...commonProps} />;
   if (user.role === "ADMIN") return <AdminPage {...commonProps} />;
   if (user.role === "APPROVER") return <ApproverPage {...commonProps} />;
   if (user.role === "AUDITOR") return <AuditorPage {...commonProps} />;

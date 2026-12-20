@@ -28,7 +28,7 @@ Todos los usuarios usan la contraseña local `DemoPassword-OnlyForLocal`:
 | `auditor@demo.local` | `AUDITOR` | Consultar proveedores, solicitudes e historial; sin modificaciones. |
 | `admin@otra.local` | `ADMIN` | Administra una segunda organización; sirve para comprobar el aislamiento de datos. |
 
-El backend aplica las migraciones al arrancar; el seed se ejecuta después y también crea proveedores y solicitudes ficticias, una por cada situación: borrador, pendiente, doble aprobación, bloqueadas, aprobada y rechazada. Los paneles de cada rol son preliminares y sus cifras son ilustrativas, salvo el número de proveedores, el de solicitudes del operador y todas las del aprobador.
+El backend aplica las migraciones al arrancar; el seed se ejecuta después y también crea proveedores y solicitudes ficticias, una por cada situación: borrador, pendiente, doble aprobación, bloqueadas, aprobada y rechazada. Las cifras de los paneles se calculan con los datos guardados.
 
 Endpoints implementados:
 
@@ -44,6 +44,10 @@ Endpoints implementados:
 - `PATCH /api/v1/payment-requests/{id}` y `POST /api/v1/payment-requests/{id}/submit`: editar o enviar un borrador, solo quien lo creó.
 - `POST /api/v1/payment-requests/{id}/reassess`: reevaluar una solicitud bloqueada, `ADMIN` u `OPERATOR`.
 - `POST /api/v1/payment-requests/{id}/approve` (`note` opcional) y `POST /api/v1/payment-requests/{id}/reject` (`reason` obligatorio): `APPROVER` distinto de quien la creó y que no haya decidido ya.
+- `GET /api/v1/dashboard/summary`: contadores de la organización, todos los roles.
+- `GET /api/v1/audit-events` (`entity_type`, `entity_id`, `limit`, `offset`): historial de solo lectura, `ADMIN` o `AUDITOR`.
+- `GET /api/v1/users`, `POST /api/v1/users` y `PATCH /api/v1/users/{id}` (`is_active`): gestión de usuarios, `ADMIN`.
+- `GET /api/v1/organization` y `PATCH /api/v1/organization` (`approval_threshold_eur`): umbral de doble aprobación, `ADMIN`.
 
 Al enviar una solicitud se aplican las reglas: R01 (proveedor sin cuenta verificada) y R02 (IBAN distinto del verificado) la bloquean; R04 exige dos aprobaciones si el importe alcanza el umbral, 5.000 € por defecto. R03 impide registrar dos veces la misma factura de un proveedor (HTTP 409), sin distinguir mayúsculas, espacios ni signos; si la anterior fue rechazada, se puede volver a presentar.
 

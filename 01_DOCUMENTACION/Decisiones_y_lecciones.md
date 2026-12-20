@@ -12,6 +12,7 @@ Los fallos descritos se detectaron durante el desarrollo, al contrastar la espec
 | DL-02 | 20/12/2026 | Una solicitud bloqueada puede rechazarse | 02: FR-APR-04, tabla 9.2; 04: tabla 8.2 |
 | DL-03 | 20/12/2026 | La solicitud se vuelve a evaluar antes de cada aprobación | 02: FR-APR-01, FR-PAY-06; 04: tabla 8.2 |
 | DL-04 | 20/12/2026 | Las aprobaciones exigidas nunca disminuyen tras el envío | 02: BR-08, FR-CONF-01 |
+| DL-05 | 20/12/2026 | El email de un usuario es único en toda la plataforma | 02: FR-AUTH-01, FR-USER-01; 05: modelo de datos |
 
 ## DL-01 — Volver a presentar una factura rechazada
 
@@ -45,6 +46,14 @@ Los fallos descritos se detectaron durante el desarrollo, al contrastar la espec
 - **Prueba:** `test_changing_the_threshold_never_relaxes_a_pending_request`.
 - **Lección:** al añadir una regla hay que revisar cómo interactúa con las que ya existen; esta se detectó al diseñar la anterior.
 
+## DL-05 — Email único entre organizaciones
+
+- **Problema:** el email solo era único dentro de cada organización, pero el inicio de sesión no pregunta a cuál pertenece el usuario. Con el mismo email en dos empresas, ninguna de las dos cuentas podía entrar.
+- **Regla:** un email identifica a una sola cuenta en toda la plataforma. Si no está disponible, el mensaje no indica dónde se usa.
+- **Implementación:** migración `0004_unique_user_email`. Se guarda en minúsculas.
+- **Prueba:** `test_email_is_unique_across_organizations`.
+- **Lección:** el aislamiento entre empresas también afecta a la identidad: conviene decidir qué es único por empresa y qué lo es en todo el sistema.
+
 ## Pendiente
 
-Los PDF 02 y 04 deben incorporar estas reglas antes de la entrega final. También conviene citarlas en el Testing Report y en la presentación.
+Los PDF 02, 04 y 05 deben incorporar estas reglas antes de la entrega final. También conviene citarlas en el Testing Report y en la presentación.

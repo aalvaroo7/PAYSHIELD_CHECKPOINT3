@@ -90,3 +90,13 @@
 .request-findings { margin: 1rem 0; padding: 0; list-style: none; font-size: .8rem; line-height: 1.6; }
 .request-findings li { margin-bottom: .6rem; padding: .75rem 1rem; border-left: 3px solid var(--peach); background: var(--ink); }
 .request-findings li.blocking { border-left-color: var(--red); background: var(--wine); }
+
+.organization-section { margin-top: 3rem; }
+.organization-section h2 { margin: 0; font-size: 1.2rem; }
+.organization-section .suppliers-toolbar { align-items: flex-end; margin: 1rem 0; }
+.suppliers-toolbar.threshold-form { justify-content: flex-start; }
+.threshold-form label { flex: 0 1 260px; color: var(--muted); font-size: .72rem; }
+.threshold-form input { display: block; width: 100%; margin-top: .35rem; }
+.suppliers-table .entity { min-width: 9rem; }
+/* Panels have more than one row of cards. */
+.role-page .role-grid > article:nth-child(n + 4) { border-top: 1px solid var(--line); }
