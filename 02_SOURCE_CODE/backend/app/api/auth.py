@@ -14,8 +14,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/login", response_model=LoginResponse)
 def login(payload: LoginRequest, db: Annotated[Session, Depends(get_db)]) -> LoginResponse:
-    users = db.scalars(select(User).where(User.email == payload.email.lower())).all()
-    user = users[0] if len(users) == 1 else None
+    user = db.scalar(select(User).where(User.email == payload.email.lower()))
     if user is None or not verify_password(payload.password, user.password_hash) or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Email o contraseña incorrectos")
     return LoginResponse(access_token=create_access_token(user.id), user=AuthenticatedUser.model_validate(user))
