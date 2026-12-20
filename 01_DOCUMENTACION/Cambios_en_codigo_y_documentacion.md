@@ -23,6 +23,26 @@ Este documento sirve para dos cosas:
 
 El flujo principal está completo, con pantallas y con permisos validados en el backend: alta de proveedor, verificación de su cuenta por otra persona, solicitud de pago, evaluación de riesgo, aprobación simple o doble, rechazo y consulta del historial. También la gestión de usuarios, el umbral y los paneles con datos reales.
 
+## Qué está hecho y qué falta
+
+El backend y la aplicación están terminados para el alcance esencial del MVP. Lo que falta es revisión, documentación y presentación.
+
+| Parte | Estado a 20/12/2026 | Qué falta |
+|---|---|---|
+| Backend, base de datos y seguridad | Hecho | Revisión de un compañero |
+| Pantallas de los cuatro roles | Hecho | Revisión de un compañero |
+| Pruebas y comprobaciones de GitHub | Hecho. [Pasan en el Pull Request](https://github.com/aalvaroo7/PAYSHIELD_CHECKPOINT3/actions/runs/50636043472) | Que pasen en `master` después de integrar |
+| Integración en `master` | [Pull Request 2](https://github.com/aalvaroo7/PAYSHIELD_CHECKPOINT3/pull/2) abierto | Aprobarlo y fusionarlo |
+| PDF 01 a 05 y diagramas | Cambios detallados en las partes 2 y 3 | Aplicarlos |
+| 06 Testing Report | Resultados disponibles en la parte 4.1 | Redactarlo |
+| 07 User Guide | Contenido propuesto en la parte 4.2 | Redactarla, con capturas |
+| 08 AI Usage and Evaluation | Sin empezar | Que cada miembro aporte sus datos |
+| Instrucciones del MVP | El README ya las contiene | Pasarlas a PDF |
+| Presentación | Guion de la demo en la parte 4.5 | Prepararla y ensayarla |
+| Decisiones del equipo | Listadas en la parte 6 | Tomarlas |
+
+Lo que la aplicación no hace está en la parte 6.
+
 ## Qué hay que cambiar en los documentos
 
 | Documento | Cambios | Lo más importante |
@@ -294,7 +314,7 @@ El flujo principal está completo, con pantallas y con permisos validados en el 
 | SC-03 R01, R02 y R03 | Cumplido |
 | SC-04 Sin autoaprobación y doble aprobación | Cumplido |
 | SC-05 Aislamiento y auditoría | Cumplido |
-| SC-06 Pipeline en la rama principal | **Pendiente:** configurado, todavía sin ejecutar |
+| SC-06 Pipeline en la rama principal | **Pendiente:** pasa en el Pull Request; falta en `master` |
 | SC-07 Resultados en el Testing Report | **Pendiente:** falta el informe |
 | SC-08 Documentación al día y ensayo | **Pendiente** |
 
@@ -315,7 +335,7 @@ El flujo principal está completo, con pantallas y con permisos validados en el 
 | T-002 Repositorio y reglas | Repositorio hecho. Confirmar si `master` está protegida |
 | T-003 a T-016 | Implementadas. Falta la revisión por Pull Request |
 | T-017 Integración y E2E | Implementada |
-| T-018 CI | Configurada, pendiente de su primera ejecución |
+| T-018 CI | Implementada. Pasa en el Pull Request |
 | T-019 Revisión de seguridad | Hecha una revisión funcional. Falta recogerla en el Testing Report |
 | T-020 Documentación | Pendiente |
 | T-021 Demo y presentación | Pendiente |
@@ -330,7 +350,8 @@ El flujo principal está completo, con pantallas y con permisos validados en el 
 
 > The workflow is defined in .github/workflows/ci.yml. It runs on every Pull Request and on every update to master: Ruff, migration checks and Pytest for the backend; ESLint, Vitest, TypeScript, the production build and a dependency audit for the frontend; and an end-to-end workflow in a browser.
 
-- **Aviso:** añadir el enlace a una ejecución correcta cuando exista. No se usa comprobación de tipos en el backend, que el plan dejaba como opcional.
+- **Evidencia:** [primera ejecución correcta](https://github.com/aalvaroo7/PAYSHIELD_CHECKPOINT3/actions/runs/50636043472), del 20 de diciembre de 2026.
+- **Aviso:** No se usa comprobación de tipos en el backend, que el plan dejaba como opcional.
 
 ### 03-06 · Agentes de IA (Alta)
 
@@ -637,7 +658,7 @@ La sección 13 del Project Plan pide registrar, para cada prueba: identificador,
 | Componentes del frontend | `npm test` | 6 pasan |
 | Estilo y compilación del frontend | `npm run lint`, `npm run build` | Correctos |
 | Recorrido en navegador | `npm run e2e` | 3 pasan |
-| Pipeline de GitHub Actions | — | **NOT RUN** al escribir este documento |
+| Pipeline de GitHub Actions | — | [Pasan los tres trabajos](https://github.com/aalvaroo7/PAYSHIELD_CHECKPOINT3/actions/runs/50636043472), en el commit `94e2328` |
 
 **También se comprobó, sin dejar una prueba automática en el repositorio:**
 
@@ -718,7 +739,7 @@ Todas las pestañas de un navegador comparten la sesión: hay que usar **una ven
 
 # 5. Todos los cambios del código
 
-Punto de partida: `master` en el commit `9376cd3`, que tenía el acceso, los roles y una primera versión de proveedores. Desde ahí hay 12 commits, que modifican 89 archivos.
+Punto de partida: `master` en el commit `9376cd3`, que tenía el acceso, los roles y una primera versión de proveedores. Desde ahí hay 12 commits de código, que modifican 89 archivos. Los posteriores solo cambian documentación.
 
 ## 5.1 — Problemas que había y se han corregido
 
