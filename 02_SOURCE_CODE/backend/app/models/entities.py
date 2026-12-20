@@ -26,6 +26,10 @@ VERIFIED = "VERIFIED"
 REJECTED = "REJECTED"
 SUPERSEDED = "SUPERSEDED"
 
+DRAFT = "DRAFT"
+BLOCKED = "BLOCKED"
+PENDING_APPROVAL = "PENDING_APPROVAL"
+
 
 class Organization(Base):
     __tablename__ = "organizations"
@@ -118,8 +122,14 @@ class PaymentRequest(Base):
             "status IN ('DRAFT', 'BLOCKED', 'PENDING_APPROVAL', 'PENDING_SECOND_APPROVAL', 'APPROVED', 'REJECTED')",
             name="ck_payment_requests_status",
         ),
-        UniqueConstraint(
-            "organization_id", "supplier_id", "invoice_number_normalized", name="uq_payment_requests_invoice"
+        # R03. A rejected request does not prevent presenting the corrected invoice again.
+        Index(
+            "uq_payment_requests_live_invoice",
+            "organization_id",
+            "supplier_id",
+            "invoice_number_normalized",
+            unique=True,
+            postgresql_where=text("status <> 'REJECTED'"),
         ),
         Index("ix_payment_requests_org_status", "organization_id", "status"),
         Index("ix_payment_requests_org_created", "organization_id", "created_at"),
@@ -140,6 +150,11 @@ class PaymentRequest(Base):
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    supplier: Mapped[Supplier] = relationship(lazy="selectin")
+    creator: Mapped[User] = relationship(lazy="selectin")
+    assessments: Mapped[list["RiskAssessment"]] = relationship(
+        lazy="selectin", order_by="RiskAssessment.created_at.desc()"
+    )
 
 
 class RiskAssessment(Base):

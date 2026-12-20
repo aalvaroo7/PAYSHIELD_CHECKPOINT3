@@ -37,7 +37,8 @@ def list_suppliers(
 def get_supplier(db: Session, organization_id: UUID, supplier_id: UUID, *, for_update: bool = False) -> Supplier:
     query = select_in_organization(Supplier, organization_id).where(Supplier.id == supplier_id)
     if for_update:
-        query = query.with_for_update()
+        # Reload what the session already had: it may have changed before the lock was acquired.
+        query = query.with_for_update().execution_options(populate_existing=True)
     supplier = db.scalar(query)
     if supplier is None:
         raise NotFoundError("SUPPLIER_NOT_FOUND", "El proveedor no existe.")
