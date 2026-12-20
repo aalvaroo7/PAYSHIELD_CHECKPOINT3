@@ -21,15 +21,18 @@ class Assessment:
 
 def assess(
     *,
-    beneficiary_iban: str,
-    verified_iban: str | None,
+    beneficiary_fingerprint: str,
+    verified_fingerprint: str | None,
     amount: Decimal,
     threshold: Decimal,
     minimum_approvals: int = 1,
 ) -> Assessment:
-    """`minimum_approvals` is what earlier assessments already required: raising the threshold cannot lower it."""
+    """The accounts are compared by the fingerprints of their IBANs, so the engine never sees them.
+
+    `minimum_approvals` is what earlier assessments already required: raising the threshold cannot lower it.
+    """
     findings = []
-    if verified_iban is None:
+    if verified_fingerprint is None:
         findings.append(
             _finding(
                 "R01",
@@ -38,7 +41,7 @@ def assess(
                 "El proveedor no tiene una cuenta verificada. Un aprobador debe verificarla antes de reevaluar.",
             )
         )
-    elif beneficiary_iban != verified_iban:
+    elif beneficiary_fingerprint != verified_fingerprint:
         findings.append(
             _finding(
                 "R02",

@@ -17,9 +17,11 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
+from app.core.crypto import fingerprint
 from app.db.base import Base
+from app.db.types import EncryptedString
 
 PENDING_VERIFICATION = "PENDING_VERIFICATION"
 VERIFIED = "VERIFIED"
@@ -104,7 +106,8 @@ class SupplierBankAccount(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     supplier_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("suppliers.id"), nullable=False)
     account_holder: Mapped[str] = mapped_column(String(180), nullable=False)
-    iban: Mapped[str] = mapped_column(String(34), nullable=False)
+    iban: Mapped[str] = mapped_column(EncryptedString(120), nullable=False)
+    iban_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False)
     # Only NULL for accounts migrated from the first schema without an audit trail.
     requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
@@ -113,6 +116,11 @@ class SupplierBankAccount(Base):
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     verification_method: Mapped[str | None] = mapped_column(String(40))
     verification_note: Mapped[str | None] = mapped_column(Text)
+
+    @validates("iban")
+    def _update_fingerprint(self, _key: str, iban: str) -> str:
+        self.iban_fingerprint = fingerprint(iban)
+        return iban
 
 
 class PaymentRequest(Base):
@@ -146,7 +154,8 @@ class PaymentRequest(Base):
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
     invoice_date: Mapped[date] = mapped_column(Date, nullable=False)
     due_date: Mapped[date | None] = mapped_column(Date)
-    beneficiary_iban: Mapped[str] = mapped_column(String(34), nullable=False)
+    beneficiary_iban: Mapped[str] = mapped_column(EncryptedString(120), nullable=False)
+    beneficiary_iban_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(30), nullable=False)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -160,6 +169,11 @@ class PaymentRequest(Base):
     decisions: Mapped[list["ApprovalDecision"]] = relationship(
         lazy="selectin", order_by="ApprovalDecision.decided_at"
     )
+
+    @validates("beneficiary_iban")
+    def _update_fingerprint(self, _key: str, iban: str) -> str:
+        self.beneficiary_iban_fingerprint = fingerprint(iban)
+        return iban
 
 
 class RiskAssessment(Base):

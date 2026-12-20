@@ -13,6 +13,8 @@ Los fallos descritos se detectaron durante el desarrollo, al contrastar la espec
 | DL-03 | 20/12/2026 | La solicitud se vuelve a evaluar antes de cada aprobación | 02: FR-APR-01, FR-PAY-06; 04: tabla 8.2 |
 | DL-04 | 20/12/2026 | Las aprobaciones exigidas nunca disminuyen tras el envío | 02: BR-08, FR-CONF-01 |
 | DL-05 | 20/12/2026 | El email de un usuario es único en toda la plataforma | 02: FR-AUTH-01, FR-USER-01; 05: modelo de datos |
+| DL-06 | 20/12/2026 | La sesión viaja en una cookie `HttpOnly`, no en `localStorage` | 05: sección 8 |
+| DL-07 | 20/12/2026 | Los IBAN se guardan cifrados y se comparan por su huella | 02: NFR-SEC-06; 05: sección 7 |
 
 ## DL-01 — Volver a presentar una factura rechazada
 
@@ -53,6 +55,23 @@ Los fallos descritos se detectaron durante el desarrollo, al contrastar la espec
 - **Implementación:** migración `0004_unique_user_email`. Se guarda en minúsculas.
 - **Prueba:** `test_email_is_unique_across_organizations`.
 - **Lección:** el aislamiento entre empresas también afecta a la identidad: conviene decidir qué es único por empresa y qué lo es en todo el sistema.
+
+## DL-06 — Sesión en una cookie protegida
+
+- **Problema:** el token se guardaba en `localStorage`, que cualquier script de la página puede leer. El documento 05 lo desaconseja y pide registrar la decisión entre cookie y JWT.
+- **Decisión:** se mantiene el JWT firmado, con expiración, dentro de una cookie `HttpOnly` y `SameSite=Strict` (y `Secure` si el frontend usa HTTPS). Como el navegador envía la cookie por sí solo, el backend rechaza los cambios que llegan desde otro origen.
+- **Limitación:** cerrar sesión borra la cookie, pero un token copiado antes seguiría siendo válido hasta caducar (60 minutos por defecto). Desactivar al usuario sí lo invalida al momento.
+- **Pruebas:** `test_session_lives_in_a_protected_cookie_until_logout` y `test_changes_from_foreign_pages_are_rejected`.
+- **Lección:** resolver un riesgo puede abrir otro: pasar a cookies obliga a pensar en las peticiones desde otras páginas.
+
+## DL-07 — Cifrado de los IBAN
+
+- **Problema:** el IBAN se mostraba enmascarado, pero se guardaba en claro: una copia de la base de datos lo revelaba.
+- **Decisión:** cifrado AES-256-GCM en la aplicación y huella HMAC-SHA-256, con otra clave, para comparar cuentas sin descifrarlas. Sin claves el backend no arranca; no existe un valor por defecto, porque el repositorio es público.
+- **Implementación:** `backend/app/core/crypto.py` y migración `0005_encrypt_ibans`, que cifra lo ya guardado y puede deshacerse.
+- **Limitaciones:** no hay rotación automática de claves. Las copias de seguridad anteriores a esta migración contienen los IBAN en claro.
+- **Pruebas:** `test_database_never_stores_a_readable_iban` y `test_migration_encrypts_existing_accounts_and_can_be_undone`.
+- **Lección:** enmascarar protege la pantalla; cifrar protege los datos. Son controles distintos y hacen falta los dos.
 
 ## Pendiente
 

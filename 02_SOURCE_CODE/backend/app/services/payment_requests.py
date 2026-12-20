@@ -139,8 +139,8 @@ def _assess(db: Session, actor: User, request: PaymentRequest, supplier: Supplie
     account = supplier.account_with_status(VERIFIED)
     organization = db.get_one(Organization, request.organization_id)
     result = risk_engine.assess(
-        beneficiary_iban=request.beneficiary_iban,
-        verified_iban=account.iban if account else None,
+        beneficiary_fingerprint=request.beneficiary_iban_fingerprint,
+        verified_fingerprint=account.iban_fingerprint if account else None,
         amount=request.amount,
         threshold=organization.approval_threshold_eur,
         minimum_approvals=max((item.required_approvals for item in request.assessments), default=1),

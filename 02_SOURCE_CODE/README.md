@@ -31,8 +31,7 @@ El backend aplica las migraciones al arrancar; el seed se ejecuta después y tam
 
 Endpoints implementados:
 
-- `POST /api/v1/auth/login`
-- `GET /api/v1/auth/me`
+- `POST /api/v1/auth/login`, `POST /api/v1/auth/logout` y `GET /api/v1/auth/me`: la sesión viaja en una cookie.
 - `GET /api/v1/suppliers` (`search`, `limit`, `offset`) y `GET /api/v1/suppliers/{id}`: todos los roles.
 - `POST /api/v1/suppliers` y `PATCH /api/v1/suppliers/{id}`: `ADMIN` u `OPERATOR`.
 - `GET /api/v1/suppliers/{id}/bank-accounts`: historial de cuentas, todos los roles.
@@ -54,7 +53,9 @@ Antes de cada aprobación la solicitud se evalúa de nuevo: si la cuenta del pro
 
 Cada usuario accede solo a los datos de su organización y el IBAN se devuelve enmascarado. Una cuenta nueva queda pendiente y no sustituye a la activa hasta que se verifica; si se rechaza, la anterior sigue activa. La verificación es una declaración interna: PayShield no consulta al banco.
 
-La contraseña se almacena con Argon2id y el acceso devuelve un token JWT con expiración. Los permisos se validan en backend; el frontend solo refleja la identidad y el rol.
+Los IBAN se guardan cifrados con AES-256-GCM y se comparan mediante una huella HMAC-SHA-256 con otra clave. En local, las claves se generan solas la primera vez en el volumen `payshield-keys`, separado de los datos; también pueden definirse en `.env`. Una copia de la base de datos no sirve sin ellas, y `docker compose down -v` borra ambas cosas. No hay rotación automática de claves.
+
+La contraseña se almacena con Argon2id. La sesión es un JWT con expiración dentro de una cookie `HttpOnly` y `SameSite=Strict`, que el código de la página no puede leer. Los permisos se validan en backend; el frontend solo refleja la identidad y el rol.
 
 Pruebas del backend (usan una base de datos aparte, `payshield_test`, que se recrea en cada ejecución):
 

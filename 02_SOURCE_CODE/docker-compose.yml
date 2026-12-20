@@ -20,11 +20,16 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://payshield:payshield_local_only@db:5432/payshield}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
+      IBAN_ENCRYPTION_KEY: ${IBAN_ENCRYPTION_KEY:-}
+      IBAN_FINGERPRINT_KEY: ${IBAN_FINGERPRINT_KEY:-}
+      KEYS_DIR: /keys
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:${FRONTEND_PORT:-5173}}
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
+      # Apart from the database: whoever copies only the data cannot read the IBANs.
+      - payshield-keys:/keys
     depends_on:
       db:
         condition: service_healthy
@@ -44,5 +49,6 @@ services:
       - backend
 volumes:
   payshield-postgres:
+  payshield-keys:
   frontend-node-modules:
 

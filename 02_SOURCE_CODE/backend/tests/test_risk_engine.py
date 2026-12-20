@@ -9,7 +9,12 @@ IBAN = "ES0011112222333344441234"
 
 
 def run(**overrides):
-    values = {"beneficiary_iban": IBAN, "verified_iban": IBAN, "amount": Decimal("100"), "threshold": Decimal("5000")}
+    values = {
+        "beneficiary_fingerprint": IBAN,
+        "verified_fingerprint": IBAN,
+        "amount": Decimal("100"),
+        "threshold": Decimal("5000"),
+    }
     return assess(**(values | overrides))
 
 
@@ -20,11 +25,11 @@ def test_matching_verified_account_is_allowed() -> None:
 
 
 @pytest.mark.parametrize(
-    ("verified_iban", "rule", "code"),
+    ("verified_fingerprint", "rule", "code"),
     [(None, "R01", "UNVERIFIED_BANK_ACCOUNT"), ("ES0011112222333344445678", "R02", "IBAN_MISMATCH")],
 )
-def test_account_problems_block(verified_iban, rule, code) -> None:
-    result = run(verified_iban=verified_iban)
+def test_account_problems_block(verified_fingerprint, rule, code) -> None:
+    result = run(verified_fingerprint=verified_fingerprint)
     assert (result.decision, result.risk_level) == ("BLOCK", "HIGH")
     (finding,) = result.findings
     assert (finding["rule"], finding["code"], finding["severity"]) == (rule, code, "BLOCKING")
@@ -38,7 +43,7 @@ def test_threshold_is_inclusive_and_does_not_block(amount, approvals) -> None:
 
 
 def test_high_amount_does_not_hide_a_block() -> None:
-    result = run(verified_iban=None, amount=Decimal("9000"))
+    result = run(verified_fingerprint=None, amount=Decimal("9000"))
     assert (result.decision, result.required_approvals) == ("BLOCK", 2)
     assert [finding["rule"] for finding in result.findings] == ["R01", "R04"]
 
