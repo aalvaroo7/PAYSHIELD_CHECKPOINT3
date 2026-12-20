@@ -19,10 +19,3 @@ class AuthenticatedUser(BaseModel):
     email: str
     role: str
     organization_id: UUID
-
-
-class LoginResponse(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
-    user: AuthenticatedUser
-

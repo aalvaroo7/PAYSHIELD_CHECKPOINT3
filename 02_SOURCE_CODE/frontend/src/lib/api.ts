@@ -1,13 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
-const TOKEN_KEY = "payshield_token";
 
 export const SESSION_EXPIRED_EVENT = "payshield:session-expired";
-
-export const session = {
-  getToken: () => localStorage.getItem(TOKEN_KEY),
-  start: (token: string) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
-};
 
 type ApiErrorPayload = {
   detail?: string | Array<{ msg?: string }>;
@@ -25,9 +18,7 @@ function getErrorMessage(payload: ApiErrorPayload | null, status: number): strin
 }
 
 export async function apiRequest<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
-  const token = session.getToken();
   const headers: Record<string, string> = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
 
   let response: Response;
@@ -35,6 +26,8 @@ export async function apiRequest<T>(path: string, options: { method?: string; bo
     response = await fetch(`${API_URL}${path}`, {
       method: options.method ?? "GET",
       headers,
+      // The session is an HttpOnly cookie: the browser sends it and this code never sees it.
+      credentials: "include",
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
@@ -43,7 +36,7 @@ export async function apiRequest<T>(path: string, options: { method?: string; bo
 
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 401 && token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    if (response.status === 401) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     throw new Error(getErrorMessage(payload as ApiErrorPayload | null, response.status));
   }
   return payload as T;

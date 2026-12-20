@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import create_engine, make_url, text
@@ -18,11 +19,13 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.api.dependencies import SESSION_COOKIE  # noqa: E402
 from app.core.security import create_access_token  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.entities import Organization, User  # noqa: E402
+from tests.helpers import create_supplier, verify_pending_account  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -82,6 +85,15 @@ def make_actor(db):
         )
         db.add(user)
         db.commit()
-        return Actor(user=user, headers={"Authorization": f"Bearer {create_access_token(user.id)}"})
+        return Actor(user=user, headers={"Cookie": f"{SESSION_COOKIE}={create_access_token(user.id)}"})
 
     return _make_actor
+
+
+@pytest.fixture
+def company(client, make_actor):
+    """Organization A with its people and one supplier whose account is verified."""
+    operator, approver = make_actor("OPERATOR"), make_actor("APPROVER")
+    supplier_id = create_supplier(client, operator)
+    verify_pending_account(client, approver, supplier_id)
+    return SimpleNamespace(operator=operator, approver=approver, supplier_id=supplier_id)

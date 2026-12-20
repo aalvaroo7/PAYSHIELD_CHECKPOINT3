@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: 02_SOURCE_CODE
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build backend
+      - run: docker compose run --rm --no-deps backend ruff check --no-cache .
+      - name: Migraciones desde una base de datos vacía y sin diferencias con los modelos
+        run: docker compose run --rm backend sh -c "alembic upgrade head && alembic check"
+      - run: docker compose run --rm backend pytest -p no:cacheprovider
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 02_SOURCE_CODE/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 02_SOURCE_CODE/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 02_SOURCE_CODE/frontend/package-lock.json
+      - run: docker compose up -d --build
+      - name: Esperar a la API y a la web
+        run: |
+          for url in http://localhost:8000/health http://localhost:5173/; do
+            curl --silent --show-error --fail --output /dev/null --retry 60 --retry-delay 2 --retry-all-errors "$url"
+          done
+      - run: docker compose exec -T backend python -m scripts.seed_demo
+      # In another folder: the frontend container owns node_modules here.
+      - name: Recorrido completo en el navegador
+        run: |
+          mkdir "$RUNNER_TEMP/e2e"
+          cp -R frontend/package.json frontend/package-lock.json frontend/playwright.config.ts frontend/e2e "$RUNNER_TEMP/e2e/"
+          cd "$RUNNER_TEMP/e2e"
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - if: failure()
+        run: docker compose logs --tail 200

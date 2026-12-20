@@ -3,7 +3,7 @@ from uuid import UUID
 
 import jwt
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import APIKeyCookie
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,7 +11,8 @@ from app.core.security import decode_access_token
 from app.db.session import SessionLocal
 from app.models.entities import User
 
-bearer_scheme = HTTPBearer(auto_error=False)
+SESSION_COOKIE = "payshield_session"
+session_cookie = APIKeyCookie(name=SESSION_COOKIE, auto_error=False)
 
 
 def get_db():
@@ -23,14 +24,14 @@ def get_db():
 
 
 def get_current_user(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    token: Annotated[str | None, Depends(session_cookie)],
     db: Annotated[Session, Depends(get_db)],
 ) -> User:
     unauthorized = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Credenciales no válidas")
-    if credentials is None:
+    if token is None:
         raise unauthorized
     try:
-        user_id: UUID = decode_access_token(credentials.credentials)
+        user_id: UUID = decode_access_token(token)
     except (ValueError, TypeError, jwt.InvalidTokenError):
         raise unauthorized from None
     user = db.scalar(select(User).where(User.id == user_id, User.is_active.is_(True)))

@@ -3,8 +3,8 @@
 .role-nav a:hover { color: var(--peach); }
 .role-nav a[aria-current="page"] { color: var(--paper); border-bottom-color: var(--peach); }
 
-.suppliers-page .role-main { padding-top: 3.5rem; border-top: 3px solid var(--peach); }
-.suppliers-page .role-main h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); }
+.suppliers-page .role-main, .payments-page .role-main { padding-top: 3.5rem; border-top: 3px solid var(--peach); }
+.suppliers-page .role-main h1, .payments-page .role-main h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); }
 
 .primary-button, .secondary-button {
   padding: .7rem 1rem;
@@ -23,7 +23,7 @@
 .suppliers-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin: 3rem 0 1.5rem; }
 .suppliers-toolbar form { display: flex; flex: 1; gap: .5rem; max-width: 480px; }
 .suppliers-toolbar input { flex: 1; min-width: 0; }
-.suppliers-toolbar input, .supplier-dialog input, .supplier-dialog textarea {
+.suppliers-toolbar input, .suppliers-toolbar select, .supplier-dialog input, .supplier-dialog select, .supplier-dialog textarea {
   padding: .7rem .8rem;
   border: 1px solid #667084;
   border-radius: 2px;
@@ -49,7 +49,7 @@
 .inactive-label { color: var(--muted); }
 .account-status { display: inline-block; padding: .3rem .6rem; border: 1px solid var(--muted); border-radius: 2px; font-size: .7rem; }
 .account-status.pending { border-color: var(--red); background: var(--wine); }
-.row-actions { display: flex; gap: .5rem; }
+.row-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .pagination { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin-top: 1rem; font-size: .75rem; }
 
 .supplier-dialog {
@@ -63,13 +63,41 @@
 .supplier-dialog::backdrop { background: rgba(10, 14, 30, .75); }
 .supplier-dialog h2 { margin: 0 0 1.5rem; font-size: 1.4rem; }
 .supplier-dialog label { display: block; margin-bottom: 1.1rem; color: var(--muted); font-size: .75rem; }
-.supplier-dialog label input, .supplier-dialog textarea { display: block; width: 100%; margin-top: .45rem; }
+.supplier-dialog label input, .supplier-dialog select, .supplier-dialog textarea { display: block; width: 100%; margin-top: .45rem; }
 .supplier-dialog textarea { resize: vertical; }
 .supplier-dialog .checkbox-label { display: flex; align-items: center; gap: .6rem; }
 .supplier-dialog .checkbox-label input { width: auto; margin: 0; }
+.account-history { margin: 0; padding: 0; list-style: none; font-size: .8rem; }
+.account-history li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.account-history span, .account-history small { display: block; margin-top: .35rem; }
+.account-history small { color: var(--muted); overflow-wrap: anywhere; }
 .dialog-note { color: var(--muted); font-size: .75rem; line-height: 1.6; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.5rem; }
 
 @media (max-width: 850px) {
   .role-topbar { flex-wrap: wrap; gap: 1rem; }
+  .role-nav { flex-wrap: wrap; gap: .5rem 1.25rem; }
 }
+
+.payments-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; }
+.payments-toolbar label { color: var(--muted); font-size: .72rem; }
+.payments-toolbar select { display: block; max-width: 280px; margin-top: .35rem; }
+.suppliers-table .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.account-status.blocked { border-color: var(--red); background: var(--wine); }
+.account-status.waiting { border-color: var(--peach); }
+.request-details { display: grid; grid-template-columns: auto 1fr; gap: .6rem 1.25rem; margin: 0 0 1.5rem; font-size: .8rem; }
+.request-details dt { color: var(--muted); }
+.request-details dd { margin: 0; overflow-wrap: anywhere; }
+.request-findings { margin: 1rem 0; padding: 0; list-style: none; font-size: .8rem; line-height: 1.6; }
+.request-findings li { margin-bottom: .6rem; padding: .75rem 1rem; border-left: 3px solid var(--peach); background: var(--ink); }
+.request-findings li.blocking { border-left-color: var(--red); background: var(--wine); }
+
+.organization-section { margin-top: 3rem; }
+.organization-section h2 { margin: 0; font-size: 1.2rem; }
+.organization-section .suppliers-toolbar { align-items: flex-end; margin: 1rem 0; }
+.suppliers-toolbar.threshold-form { justify-content: flex-start; }
+.threshold-form label { flex: 0 1 260px; color: var(--muted); font-size: .72rem; }
+.threshold-form input { display: block; width: 100%; margin-top: .35rem; }
+.suppliers-table .entity { min-width: 9rem; }
+/* Panels have more than one row of cards. */
+.role-page .role-grid > article:nth-child(n + 4) { border-top: 1px solid var(--line); }

@@ -1,0 +1,9 @@
+line-length = 120
+# Applied migrations are history: they are not reformatted.
+extend-exclude = ["migrations/versions/000[12]_*.py"]
+
+[lint]
+select = ["E4", "E5", "E7", "E9", "F", "I"]
+
+[lint.isort]
+known-first-party = ["app", "tests"]
