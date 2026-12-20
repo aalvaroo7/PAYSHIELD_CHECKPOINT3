@@ -29,6 +29,8 @@ SUPERSEDED = "SUPERSEDED"
 DRAFT = "DRAFT"
 BLOCKED = "BLOCKED"
 PENDING_APPROVAL = "PENDING_APPROVAL"
+PENDING_SECOND_APPROVAL = "PENDING_SECOND_APPROVAL"
+APPROVED = "APPROVED"
 
 
 class Organization(Base):
@@ -155,6 +157,9 @@ class PaymentRequest(Base):
     assessments: Mapped[list["RiskAssessment"]] = relationship(
         lazy="selectin", order_by="RiskAssessment.created_at.desc()"
     )
+    decisions: Mapped[list["ApprovalDecision"]] = relationship(
+        lazy="selectin", order_by="ApprovalDecision.decided_at"
+    )
 
 
 class RiskAssessment(Base):
@@ -190,6 +195,7 @@ class ApprovalDecision(Base):
     decision: Mapped[str] = mapped_column(String(20), nullable=False)
     reason: Mapped[str | None] = mapped_column(Text)
     decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    approver: Mapped[User] = relationship(lazy="selectin")
 
 
 class AuditEvent(Base):

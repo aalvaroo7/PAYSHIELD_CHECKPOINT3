@@ -59,6 +59,14 @@ class PaymentRequestUpdate(StrictInput):
         return value
 
 
+class ApprovalInput(StrictInput):
+    note: Description | None = None
+
+
+class RejectionInput(StrictInput):
+    reason: str = Field(min_length=1, max_length=1000)
+
+
 class Finding(BaseModel):
     rule: str
     code: str
@@ -75,6 +83,14 @@ class AssessmentResponse(BaseModel):
     required_approvals: int
     engine_version: str
     created_at: datetime
+
+
+class DecisionResponse(BaseModel):
+    approver_id: UUID
+    approver_name: str
+    decision: str
+    reason: str | None
+    decided_at: datetime
 
 
 class PaymentRequestResponse(BaseModel):
@@ -95,6 +111,7 @@ class PaymentRequestResponse(BaseModel):
     submitted_at: datetime | None
     # Most recent first. Empty while the request is a draft.
     assessments: list[AssessmentResponse]
+    decisions: list[DecisionResponse]
 
     @classmethod
     def from_request(cls, request: PaymentRequest) -> "PaymentRequestResponse":
@@ -115,6 +132,16 @@ class PaymentRequestResponse(BaseModel):
             created_at=request.created_at,
             submitted_at=request.submitted_at,
             assessments=[AssessmentResponse.model_validate(item) for item in request.assessments],
+            decisions=[
+                DecisionResponse(
+                    approver_id=item.approver_id,
+                    approver_name=item.approver.full_name,
+                    decision=item.decision,
+                    reason=item.reason,
+                    decided_at=item.decided_at,
+                )
+                for item in request.decisions
+            ],
         )
 
 

@@ -19,7 +19,15 @@ class Assessment:
     required_approvals: int
 
 
-def assess(*, beneficiary_iban: str, verified_iban: str | None, amount: Decimal, threshold: Decimal) -> Assessment:
+def assess(
+    *,
+    beneficiary_iban: str,
+    verified_iban: str | None,
+    amount: Decimal,
+    threshold: Decimal,
+    minimum_approvals: int = 1,
+) -> Assessment:
+    """`minimum_approvals` is what earlier assessments already required: raising the threshold cannot lower it."""
     findings = []
     if verified_iban is None:
         findings.append(
@@ -42,15 +50,14 @@ def assess(*, beneficiary_iban: str, verified_iban: str | None, amount: Decimal,
         )
     blocked = bool(findings)
 
-    required_approvals = 1
-    if amount >= threshold:
-        required_approvals = 2
+    required_approvals = max(minimum_approvals, 2 if amount >= threshold else 1)
+    if required_approvals == 2:
         findings.append(
             _finding(
                 "R04",
                 "HIGH_AMOUNT",
                 "INFO",
-                "El importe alcanza el umbral de la organización: se necesitan dos aprobaciones independientes.",
+                "El importe alcanza el umbral aplicado a la solicitud: se necesitan dos aprobaciones independientes.",
             )
         )
     return Assessment(

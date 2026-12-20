@@ -13,6 +13,7 @@ from app.models.entities import (
     BLOCKED,
     DRAFT,
     PENDING_APPROVAL,
+    PENDING_SECOND_APPROVAL,
     REJECTED,
     VERIFIED,
     Organization,
@@ -122,10 +123,15 @@ def reassess_request(db: Session, actor: User, request_id: UUID) -> PaymentReque
     request = get_request(db, actor.organization_id, request_id, for_update=True)
     if request.status != BLOCKED:
         raise ConflictError("PAYMENT_REQUEST_NOT_BLOCKED", "Solo se puede reevaluar una solicitud bloqueada.")
-    supplier = _get_active_supplier(db, actor, request.supplier_id, for_update=True)
-    _assess(db, actor, request, supplier, REASSESSED)
+    assess_again(db, actor, request)
     db.commit()
     return request
+
+
+def assess_again(db: Session, actor: User, request: PaymentRequest) -> None:
+    """Add a new assessment to the current transaction. `request` must be locked by the caller."""
+    supplier = _get_active_supplier(db, actor, request.supplier_id, for_update=True)
+    _assess(db, actor, request, supplier, REASSESSED)
 
 
 def _assess(db: Session, actor: User, request: PaymentRequest, supplier: Supplier, event_type: str) -> None:
@@ -137,6 +143,7 @@ def _assess(db: Session, actor: User, request: PaymentRequest, supplier: Supplie
         verified_iban=account.iban if account else None,
         amount=request.amount,
         threshold=organization.approval_threshold_eur,
+        minimum_approvals=max((item.required_approvals for item in request.assessments), default=1),
     )
     now = datetime.now(timezone.utc)
     assessment = RiskAssessment(
@@ -148,7 +155,11 @@ def _assess(db: Session, actor: User, request: PaymentRequest, supplier: Supplie
         created_at=now,
     )
     request.assessments.insert(0, assessment)
-    request.status = BLOCKED if result.decision == risk_engine.BLOCK else PENDING_APPROVAL
+    if result.decision == risk_engine.BLOCK:
+        request.status = BLOCKED
+    else:
+        # The request is immutable, so an approval given before a block is still valid.
+        request.status = PENDING_SECOND_APPROVAL if request.decisions else PENDING_APPROVAL
     request.updated_at = now
     metadata = {
         "decision": result.decision,

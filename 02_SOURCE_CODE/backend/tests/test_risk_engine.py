@@ -43,5 +43,11 @@ def test_high_amount_does_not_hide_a_block() -> None:
     assert [finding["rule"] for finding in result.findings] == ["R01", "R04"]
 
 
+def test_raising_the_threshold_does_not_lower_the_approvals() -> None:
+    result = run(amount=Decimal("6000"), threshold=Decimal("10000"), minimum_approvals=2)
+    assert result.required_approvals == 2
+    assert [finding["rule"] for finding in result.findings] == ["R04"]
+
+
 def test_invoice_number_ignores_case_spaces_and_punctuation() -> None:
     assert {normalize_invoice_number(value) for value in ("F-2026/001", "f2026 001", " F_2026.001 ")} == {"F2026001"}
