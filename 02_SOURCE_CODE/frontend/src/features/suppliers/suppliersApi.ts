@@ -1,25 +1,42 @@
 import { apiRequest } from "../../lib/api";
 
+export type AccountStatus = "PENDING_VERIFICATION" | "VERIFIED" | "REJECTED" | "SUPERSEDED";
+
+export type BankAccount = {
+  id: string;
+  account_holder: string;
+  iban_masked: string;
+  status: AccountStatus;
+  requested_by: string | null;
+  requested_at: string;
+  verified_at: string | null;
+  verification_method: VerificationMethod | null;
+  verification_note: string | null;
+};
+
+export type BankAccountCreate = { account_holder: string; iban: string };
+
 export type Supplier = {
   id: string;
   supplier_code: string;
   legal_name: string;
+  tax_id: string | null;
   contact_email: string | null;
-  bank_account_holder: string;
-  bank_iban_masked: string;
-  bank_verified: boolean;
+  contact_phone: string | null;
   is_active: boolean;
+  active_account: BankAccount | null;
+  pending_account: BankAccount | null;
 };
 
-export type SupplierCreate = {
-  supplier_code: string;
-  legal_name: string;
-  contact_email: string | null;
-  bank_account_holder: string;
-  bank_iban: string;
-};
+type SupplierDetails = Pick<Supplier, "legal_name" | "tax_id" | "contact_email" | "contact_phone">;
 
-export type SupplierUpdate = Partial<Omit<SupplierCreate, "supplier_code">> & { is_active?: boolean };
+export type SupplierCreate = SupplierDetails & { supplier_code: string; bank_account: BankAccountCreate };
+
+export type SupplierUpdate = Partial<SupplierDetails> & { is_active?: boolean };
+
+export type VerificationMethod = "KNOWN_CONTACT_CHANNEL" | "PHONE_CALL" | "IN_PERSON";
+
+export type Verification = { result: "VERIFIED" | "REJECTED"; verification_method: VerificationMethod; note: string };
 
 type SupplierList = { items: Supplier[]; total: number };
 
@@ -37,9 +54,14 @@ export function updateSupplier(id: string, data: SupplierUpdate): Promise<Suppli
   return apiRequest(`/suppliers/${id}`, { method: "PATCH", body: data });
 }
 
-export function verifyBankAccount(id: string, note: string): Promise<Supplier> {
-  return apiRequest(`/suppliers/${id}/verify-bank-account`, {
-    method: "POST",
-    body: { verification_method: "KNOWN_CONTACT_CHANNEL", note },
-  });
+export function listBankAccounts(supplierId: string): Promise<BankAccount[]> {
+  return apiRequest(`/suppliers/${supplierId}/bank-accounts`);
+}
+
+export function registerBankAccount(supplierId: string, data: BankAccountCreate): Promise<BankAccount> {
+  return apiRequest(`/suppliers/${supplierId}/bank-accounts`, { method: "POST", body: data });
+}
+
+export function verifyBankAccount(supplierId: string, accountId: string, data: Verification): Promise<BankAccount> {
+  return apiRequest(`/suppliers/${supplierId}/bank-accounts/${accountId}/verification`, { method: "POST", body: data });
 }

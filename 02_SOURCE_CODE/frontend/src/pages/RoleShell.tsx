@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import "../styles/role.css";
 
-export type RoleUser = { full_name: string; email: string; role: string; organization_id: string };
+export type RoleUser = { id: string; full_name: string; email: string; role: string; organization_id: string };
 
 export function RoleShell({ user, title, subtitle, children, className, onLogout }: { user: RoleUser; title: string; subtitle: string; children: ReactNode; className: string; onLogout: () => void }) {
   const isSuppliers = window.location.hash === "#/proveedores";

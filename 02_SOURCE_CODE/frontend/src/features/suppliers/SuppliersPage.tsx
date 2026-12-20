@@ -2,13 +2,20 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { RoleShell } from "../../pages/RoleShell";
 import type { RoleUser } from "../../pages/RoleShell";
-import { SupplierFormDialog, VerifyAccountDialog } from "./SupplierDialogs";
+import { AccountHistoryDialog, ChangeAccountDialog, SupplierFormDialog, VerifyAccountDialog } from "./SupplierDialogs";
 import { listSuppliers } from "./suppliersApi";
-import type { Supplier } from "./suppliersApi";
+import type { BankAccount, Supplier } from "./suppliersApi";
 
 const PAGE_SIZE = 20;
 
-type OpenDialog = { type: "create" } | { type: "edit" | "verify"; supplier: Supplier };
+type OpenDialog =
+  | { type: "create" }
+  | { type: "edit" | "account" | "history"; supplier: Supplier }
+  | { type: "verify"; supplier: Supplier; account: BankAccount };
+
+function AccountSummary({ account }: { account: BankAccount }) {
+  return <>{account.account_holder}<small className="iban">{account.iban_masked}</small></>;
+}
 
 export function SuppliersPage({ user, onLogout }: { user: RoleUser; onLogout: () => void }) {
   const [suppliers, setSuppliers] = useState<Supplier[] | null>(null);
@@ -19,8 +26,8 @@ export function SuppliersPage({ user, onLogout }: { user: RoleUser; onLogout: ()
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
 
   // Only hides unavailable actions: the backend is what enforces these permissions.
-  const canEdit = user.role === "ADMIN";
-  const canVerify = user.role === "ADMIN" || user.role === "APPROVER";
+  const canEdit = user.role === "ADMIN" || user.role === "OPERATOR";
+  const canVerify = user.role === "APPROVER";
 
   useEffect(() => {
     let isCurrent = true;
@@ -70,17 +77,22 @@ export function SuppliersPage({ user, onLogout }: { user: RoleUser; onLogout: ()
 
     {suppliers !== null && suppliers.length > 0 && <div className="suppliers-table-wrapper">
       <table className="suppliers-table">
-        <thead><tr><th>Código</th><th>Proveedor</th><th>Titular e IBAN</th><th>Cuenta</th>{canVerify && <th>Acciones</th>}</tr></thead>
-        <tbody>{suppliers.map((supplier) => <tr key={supplier.id}>
-          <td>{supplier.supplier_code}</td>
-          <td>{supplier.legal_name}{!supplier.is_active && <span className="inactive-label"> (inactivo)</span>}<small>{supplier.contact_email ?? "Sin email"}</small></td>
-          <td>{supplier.bank_account_holder}<small className="iban">{supplier.bank_iban_masked}</small></td>
-          <td><span className={`account-status ${supplier.bank_verified ? "verified" : "pending"}`}>{supplier.bank_verified ? "Verificada" : "Pendiente"}</span></td>
-          {canVerify && <td><div className="row-actions">
-            {canEdit && <button className="secondary-button" aria-label={`Editar ${supplier.legal_name}`} onClick={() => setDialog({ type: "edit", supplier })}>Editar</button>}
-            {!supplier.bank_verified && <button className="secondary-button" aria-label={`Verificar cuenta de ${supplier.legal_name}`} onClick={() => setDialog({ type: "verify", supplier })}>Verificar</button>}
-          </div></td>}
-        </tr>)}</tbody>
+        <thead><tr><th>Código</th><th>Proveedor</th><th>Cuenta activa</th><th>Pendiente de verificar</th><th>Acciones</th></tr></thead>
+        <tbody>{suppliers.map((supplier) => {
+          const { active_account: active, pending_account: pending } = supplier;
+          return <tr key={supplier.id}>
+            <td>{supplier.supplier_code}</td>
+            <td>{supplier.legal_name}{!supplier.is_active && <span className="inactive-label"> (inactivo)</span>}<small>{supplier.contact_email ?? "Sin email"}</small></td>
+            <td>{active ? <AccountSummary account={active} /> : <span className="account-status pending">Sin cuenta activa</span>}</td>
+            <td>{pending ? <AccountSummary account={pending} /> : "—"}</td>
+            <td><div className="row-actions">
+              {canEdit && <button className="secondary-button" aria-label={`Editar ${supplier.legal_name}`} onClick={() => setDialog({ type: "edit", supplier })}>Editar</button>}
+              {canEdit && !pending && <button className="secondary-button" aria-label={`${active ? "Cambiar" : "Registrar"} cuenta de ${supplier.legal_name}`} onClick={() => setDialog({ type: "account", supplier })}>{active ? "Cambiar cuenta" : "Registrar cuenta"}</button>}
+              {canVerify && pending && pending.requested_by !== user.id && <button className="secondary-button" aria-label={`Verificar cuenta de ${supplier.legal_name}`} onClick={() => setDialog({ type: "verify", supplier, account: pending })}>Verificar</button>}
+              <button className="secondary-button" aria-label={`Historial de cuentas de ${supplier.legal_name}`} onClick={() => setDialog({ type: "history", supplier })}>Historial</button>
+            </div></td>
+          </tr>;
+        })}</tbody>
       </table>
     </div>}
 
@@ -89,10 +101,12 @@ export function SuppliersPage({ user, onLogout }: { user: RoleUser; onLogout: ()
       <span>{query.offset + 1}–{Math.min(query.offset + PAGE_SIZE, total)} de {total}</span>
       <button className="secondary-button" disabled={query.offset + PAGE_SIZE >= total} onClick={() => goToOffset(query.offset + PAGE_SIZE)}>Siguiente</button>
     </div>}
-    <p className="suppliers-footnote">«Verificada» es una declaración interna de tu organización, no una confirmación del banco.</p>
+    <p className="suppliers-footnote">La verificación de una cuenta es una declaración interna de tu organización, no una confirmación del banco.</p>
 
     {dialog?.type === "create" && <SupplierFormDialog onClose={() => setDialog(null)} onSaved={handleSaved} />}
     {dialog?.type === "edit" && <SupplierFormDialog supplier={dialog.supplier} onClose={() => setDialog(null)} onSaved={handleSaved} />}
-    {dialog?.type === "verify" && <VerifyAccountDialog supplier={dialog.supplier} onClose={() => setDialog(null)} onSaved={handleSaved} />}
+    {dialog?.type === "account" && <ChangeAccountDialog supplier={dialog.supplier} onClose={() => setDialog(null)} onSaved={handleSaved} />}
+    {dialog?.type === "history" && <AccountHistoryDialog supplier={dialog.supplier} onClose={() => setDialog(null)} />}
+    {dialog?.type === "verify" && <VerifyAccountDialog supplier={dialog.supplier} account={dialog.account} onClose={() => setDialog(null)} onSaved={handleSaved} />}
   </RoleShell>;
 }

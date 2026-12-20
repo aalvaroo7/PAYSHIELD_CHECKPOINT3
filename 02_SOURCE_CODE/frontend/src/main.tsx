@@ -13,7 +13,7 @@ import "./styles/refinement.css";
 import "./styles/suppliers.css";
 
 type Role = "ADMIN" | "OPERATOR" | "APPROVER" | "AUDITOR";
-type User = { full_name: string; email: string; role: Role; organization_id: string };
+type User = { id: string; full_name: string; email: string; role: Role; organization_id: string };
 type LoginResponse = { access_token: string; user: User };
 
 function LoginPanel({ onLogin }: { onLogin: (user: User, token: string) => void }) {
