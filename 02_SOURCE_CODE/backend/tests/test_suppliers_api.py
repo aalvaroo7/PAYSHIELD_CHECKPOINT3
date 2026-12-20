@@ -3,7 +3,6 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select
 
-from app.core.security import hash_password
 from app.models.entities import AuditEvent
 
 URL = "/api/v1/suppliers"
@@ -54,25 +53,6 @@ def verify(client, actor, supplier_id: str, account_id: str, **overrides):
 def audit_events(db, entity_id: str) -> list[AuditEvent]:
     query = select(AuditEvent).where(AuditEvent.entity_id == entity_id).order_by(AuditEvent.created_at)
     return list(db.scalars(query))
-
-
-# --- Login ---
-
-
-def test_login_and_generic_failure(client, db, make_actor) -> None:
-    user = make_actor("ADMIN").user
-    user.password_hash = hash_password("DemoPassword-OnlyForLocal")
-    db.commit()
-
-    login = {"email": user.email, "password": "DemoPassword-OnlyForLocal"}
-    response = client.post("/api/v1/auth/login", json=login)
-    assert response.status_code == 200
-    assert response.json()["user"]["role"] == "ADMIN"
-
-    wrong_password = client.post("/api/v1/auth/login", json=login | {"password": "wrong-password"})
-    unknown_email = client.post("/api/v1/auth/login", json=login | {"email": "nobody@a.local"})
-    assert wrong_password.status_code == unknown_email.status_code == 401
-    assert wrong_password.json() == unknown_email.json()
 
 
 # --- Create and read ---

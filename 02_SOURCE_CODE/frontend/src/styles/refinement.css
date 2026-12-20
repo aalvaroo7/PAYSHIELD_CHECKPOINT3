@@ -179,3 +179,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.session-check { min-height: 100vh; }
+a.login-button { color: var(--ink); }
+.login-panel .password-field { margin: 1.3rem 0; }
+.password-field label, .login-panel .password-field label, .supplier-dialog .password-field label { margin: 0; }
+.password-field > div { position: relative; }
+.password-field input, .login-panel .password-field input { padding-right: 5rem; }
+.supplier-dialog .password-field { margin-bottom: 1.1rem; }
+.supplier-dialog .password-field input { display: block; width: 100%; margin-top: .45rem; }
+.password-field button { position: absolute; right: 0; bottom: 0; height: 2.8rem; padding: 0 .7rem; border: 0; color: var(--peach); background: transparent; cursor: pointer; font-size: .72rem; }
+.password-field button:hover { color: var(--paper); }

@@ -33,7 +33,7 @@ def test_admin_creates_a_user_who_can_log_in(client, db, make_actor) -> None:
     assert PASSWORD not in response.text and "password" not in response.text
 
     session = login(client, "NUEVA@a.local").json()
-    assert session["user"]["organization_id"] == str(admin.user.organization_id)
+    assert session["organization_id"] == str(admin.user.organization_id)
     event = db.scalar(select(AuditEvent).where(AuditEvent.entity_id == user["id"]))
     assert (event.event_type, event.metadata_json) == ("USER_CREATED", {"role": "OPERATOR"})
 
@@ -41,7 +41,8 @@ def test_admin_creates_a_user_who_can_log_in(client, db, make_actor) -> None:
 def test_deactivation_takes_effect_immediately_and_is_reversible(client, db, make_actor) -> None:
     admin = make_actor("ADMIN")
     user_id = client.post(USERS, json=user_payload(), headers=admin.headers).json()["id"]
-    headers = {"Authorization": f"Bearer {login(client, 'nueva@a.local').json()['access_token']}"}
+    headers = {"Cookie": f"payshield_session={login(client, 'nueva@a.local').cookies['payshield_session']}"}
+    client.cookies.clear()
     assert client.get(SUMMARY, headers=headers).status_code == 200
 
     response = client.patch(f"{USERS}/{user_id}", json={"is_active": False}, headers=admin.headers)

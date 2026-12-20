@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { FormDialog, text } from "../../components/FormDialog";
+import { PasswordField } from "../../components/PasswordField";
 import { apiRequest } from "../../lib/api";
 import { RoleShell } from "../../pages/RoleShell";
 import type { RoleUser } from "../../pages/RoleShell";
@@ -108,7 +109,7 @@ export function OrganizationPage({ user, onLogout }: { user: RoleUser; onLogout:
       <label>Nombre<input name="full_name" maxLength={120} required /></label>
       <label>Email<input name="email" type="email" autoComplete="off" maxLength={255} required /></label>
       <label>Rol<select name="role" defaultValue="OPERATOR">{ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label>Contraseña inicial (mínimo 12 caracteres)<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required /></label>
+      <PasswordField label="Contraseña inicial (mínimo 12 caracteres)" name="password" autoComplete="new-password" minLength={12} maxLength={128} required />
     </FormDialog>}
   </RoleShell>;
 }

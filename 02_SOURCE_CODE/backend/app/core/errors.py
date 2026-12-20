@@ -5,6 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.config import FRONTEND_ORIGIN
+
 logger = logging.getLogger(__name__)
 
 HTTP_ERROR_CODES = {
@@ -75,7 +77,17 @@ def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     return error_response(500, "INTERNAL_ERROR", "Se ha producido un error inesperado.")
 
 
+async def reject_foreign_origins(request: Request, call_next):
+    """Browsers send the session cookie by themselves, so changes are only accepted from our own pages."""
+    origin = request.headers.get("origin")
+    own_origins = {FRONTEND_ORIGIN, f"{request.url.scheme}://{request.headers.get('host')}"}
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and origin is not None and origin not in own_origins:
+        return error_response(403, "FOREIGN_ORIGIN", "Origen no permitido.")
+    return await call_next(request)
+
+
 def register_error_handlers(app: FastAPI) -> None:
+    app.middleware("http")(reject_foreign_origins)
     app.add_exception_handler(DomainError, handle_domain_error)
     app.add_exception_handler(StarletteHTTPException, handle_http_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)

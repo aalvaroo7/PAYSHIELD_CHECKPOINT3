@@ -19,6 +19,7 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.api.dependencies import SESSION_COOKIE  # noqa: E402
 from app.core.security import create_access_token  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
@@ -84,7 +85,7 @@ def make_actor(db):
         )
         db.add(user)
         db.commit()
-        return Actor(user=user, headers={"Authorization": f"Bearer {create_access_token(user.id)}"})
+        return Actor(user=user, headers={"Cookie": f"{SESSION_COOKIE}={create_access_token(user.id)}"})
 
     return _make_actor
 
