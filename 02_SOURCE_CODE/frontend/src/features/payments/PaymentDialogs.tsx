@@ -1,8 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { FormDialog, text } from "../../components/FormDialog";
+import type { RoleUser } from "../../pages/RoleShell";
 import type { Supplier } from "../suppliers/suppliersApi";
-import { STATUS_LABELS, createPaymentRequest, formatAmount, formatDate, reassessPaymentRequest, submitPaymentRequest, updatePaymentRequest } from "./paymentsApi";
-import type { PaymentRequest } from "./paymentsApi";
+import {
+  STATUS_LABELS,
+  approvePaymentRequest,
+  createPaymentRequest,
+  formatAmount,
+  formatDate,
+  getPaymentRequest,
+  reassessPaymentRequest,
+  rejectPaymentRequest,
+  submitPaymentRequest,
+  updatePaymentRequest,
+} from "./paymentsApi";
+import type { PaymentRequest, PaymentStatus } from "./paymentsApi";
+
+const RESULT_MESSAGES: Record<PaymentStatus, string> = {
+  DRAFT: "La solicitud sigue en borrador.",
+  BLOCKED: "La solicitud está bloqueada. Revisa los motivos.",
+  PENDING_APPROVAL: "La solicitud está pendiente de aprobación.",
+  PENDING_SECOND_APPROVAL: "La solicitud necesita la aprobación de otra persona.",
+  APPROVED: "Solicitud aprobada.",
+  REJECTED: "Solicitud rechazada.",
+};
 
 /** Creates a draft, or edits the given one. */
 export function PaymentFormDialog({ request, suppliers, onClose, onSaved }: {
@@ -44,10 +65,9 @@ export function PaymentFormDialog({ request, suppliers, onClose, onSaved }: {
   </FormDialog>;
 }
 
-export function PaymentDetailDialog({ request, canManage, isCreator, onClose, onEdit, onSaved }: {
+export function PaymentDetailDialog({ request, user, onClose, onEdit, onSaved }: {
   request: PaymentRequest;
-  canManage: boolean;
-  isCreator: boolean;
+  user: RoleUser;
   onClose: () => void;
   onEdit: () => void;
   onSaved: (message: string) => void;
@@ -56,21 +76,36 @@ export function PaymentDetailDialog({ request, canManage, isCreator, onClose, on
   const [current, setCurrent] = useState(request);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [comment, setComment] = useState("");
   const [latest, ...previous] = current.assessments;
+
+  // Only hides unavailable actions: the backend is what enforces these permissions.
+  const isCreator = current.created_by === user.id;
+  const canManage = user.role === "ADMIN" || user.role === "OPERATOR";
+  const canDecide = user.role === "APPROVER" && !isCreator && !current.decisions.some((item) => item.approver_id === user.id);
+  const isPending = current.status === "PENDING_APPROVAL" || current.status === "PENDING_SECOND_APPROVAL";
+  const canReject = canDecide && (isPending || current.status === "BLOCKED");
 
   useEffect(() => {
     if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
   }, []);
 
-  async function assess(action: (id: string) => Promise<PaymentRequest>) {
+  async function run(action: (id: string) => Promise<PaymentRequest>) {
     setError("");
     setIsSaving(true);
     try {
       const updated = await action(current.id);
       setCurrent(updated);
-      onSaved(updated.status === "BLOCKED" ? "La solicitud está bloqueada. Revisa los motivos." : "La solicitud está pendiente de aprobación.");
+      setComment("");
+      onSaved(RESULT_MESSAGES[updated.status]);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "No se pudo completar la operación.");
+      // The request may have changed: approving evaluates it again and can leave it blocked.
+      const refreshed = await getPaymentRequest(current.id).catch(() => null);
+      if (refreshed && refreshed.status !== current.status) {
+        setCurrent(refreshed);
+        onSaved(RESULT_MESSAGES[refreshed.status]);
+      }
     } finally {
       setIsSaving(false);
     }
@@ -94,6 +129,12 @@ export function PaymentDetailDialog({ request, canManage, isCreator, onClose, on
       {latest.findings.length === 0 && <p className="dialog-note">Ninguna regla ha detectado problemas.</p>}
       <ul className="request-findings">{latest.findings.map((finding) => <li key={finding.code} className={finding.severity === "BLOCKING" ? "blocking" : undefined}><strong>{finding.rule}</strong> · {finding.description}</li>)}</ul>
     </section>}
+    {current.decisions.length > 0 && <ul className="account-history" aria-label="Decisiones">{current.decisions.map((item) => <li key={item.approver_id}>
+      <strong>{item.decision === "APPROVED" ? "Aprobada" : "Rechazada"} por {item.approver_name}</strong>
+      <small>{new Date(item.decided_at).toLocaleString("es-ES")}</small>
+      {item.reason && <span>{item.reason}</span>}
+    </li>)}</ul>}
+    {canReject && <label>{isPending ? "Comentario (obligatorio para rechazar)" : "Motivo del rechazo"}<textarea rows={3} maxLength={1000} value={comment} onChange={(event) => setComment(event.target.value)} /></label>}
     {current.status === "DRAFT" && <p className="dialog-note">Al enviarla se evaluará su riesgo y ya no podrá modificarse.</p>}
 
     {error && <p className="error-message" role="alert">{error}</p>}
@@ -101,9 +142,11 @@ export function PaymentDetailDialog({ request, canManage, isCreator, onClose, on
       <button type="button" className="secondary-button" onClick={onClose}>Cerrar</button>
       {current.status === "DRAFT" && canManage && isCreator && <>
         <button type="button" className="secondary-button" disabled={isSaving} onClick={onEdit}>Editar</button>
-        <button type="button" className="primary-button" disabled={isSaving} onClick={() => assess(submitPaymentRequest)}>Enviar</button>
+        <button type="button" className="primary-button" disabled={isSaving} onClick={() => run(submitPaymentRequest)}>Enviar</button>
       </>}
-      {current.status === "BLOCKED" && canManage && <button type="button" className="primary-button" disabled={isSaving} onClick={() => assess(reassessPaymentRequest)}>Reevaluar</button>}
+      {current.status === "BLOCKED" && canManage && <button type="button" className="primary-button" disabled={isSaving} onClick={() => run(reassessPaymentRequest)}>Reevaluar</button>}
+      {canReject && <button type="button" className="secondary-button" disabled={isSaving || !comment.trim()} onClick={() => run((id) => rejectPaymentRequest(id, comment.trim()))}>Rechazar</button>}
+      {canDecide && isPending && <button type="button" className="primary-button" disabled={isSaving} onClick={() => run((id) => approvePaymentRequest(id, comment.trim()))}>Aprobar</button>}
     </div>
   </dialog>;
 }

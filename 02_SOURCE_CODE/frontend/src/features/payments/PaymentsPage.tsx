@@ -113,6 +113,6 @@ export function PaymentsPage({ user, onLogout }: { user: RoleUser; onLogout: () 
 
     {dialog?.type === "create" && <PaymentFormDialog suppliers={suppliers} onClose={() => setDialog(null)} onSaved={handleFormSaved} />}
     {dialog?.type === "edit" && <PaymentFormDialog request={dialog.request} suppliers={suppliers} onClose={() => setDialog(null)} onSaved={handleFormSaved} />}
-    {dialog?.type === "detail" && <PaymentDetailDialog request={dialog.request} canManage={canManage} isCreator={dialog.request.created_by === user.id} onClose={() => setDialog(null)} onEdit={() => setDialog({ type: "edit", request: dialog.request })} onSaved={refresh} />}
+    {dialog?.type === "detail" && <PaymentDetailDialog request={dialog.request} user={user} onClose={() => setDialog(null)} onEdit={() => setDialog({ type: "edit", request: dialog.request })} onSaved={refresh} />}
   </RoleShell>;
 }

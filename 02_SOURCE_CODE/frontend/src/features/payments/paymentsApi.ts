@@ -19,6 +19,14 @@ export type Assessment = {
   created_at: string;
 };
 
+export type Decision = {
+  approver_id: string;
+  approver_name: string;
+  decision: "APPROVED" | "REJECTED";
+  reason: string | null;
+  decided_at: string;
+};
+
 export type PaymentRequest = {
   id: string;
   supplier_id: string;
@@ -37,6 +45,7 @@ export type PaymentRequest = {
   created_at: string;
   submitted_at: string | null;
   assessments: Assessment[];
+  decisions: Decision[];
 };
 
 export type PaymentRequestCreate = {
@@ -61,6 +70,10 @@ export function listPaymentRequests(params: { status?: string; supplierId?: stri
   return apiRequest(`/payment-requests?${query}`);
 }
 
+export function getPaymentRequest(id: string): Promise<PaymentRequest> {
+  return apiRequest(`/payment-requests/${id}`);
+}
+
 export function createPaymentRequest(data: PaymentRequestCreate): Promise<PaymentRequest> {
   return apiRequest("/payment-requests", { method: "POST", body: data });
 }
@@ -75,6 +88,14 @@ export function submitPaymentRequest(id: string): Promise<PaymentRequest> {
 
 export function reassessPaymentRequest(id: string): Promise<PaymentRequest> {
   return apiRequest(`/payment-requests/${id}/reassess`, { method: "POST" });
+}
+
+export function approvePaymentRequest(id: string, note: string): Promise<PaymentRequest> {
+  return apiRequest(`/payment-requests/${id}/approve`, { method: "POST", body: { note: note || null } });
+}
+
+export function rejectPaymentRequest(id: string, reason: string): Promise<PaymentRequest> {
+  return apiRequest(`/payment-requests/${id}/reject`, { method: "POST", body: { reason } });
 }
 
 export function formatAmount(amount: string): string {

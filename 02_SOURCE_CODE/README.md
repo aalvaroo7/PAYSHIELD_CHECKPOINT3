@@ -27,7 +27,7 @@ Todos los usuarios usan la contraseña local `DemoPassword-OnlyForLocal`:
 | `auditor@demo.local` | `AUDITOR` | Consultar proveedores, solicitudes e historial; sin modificaciones. |
 | `admin@otra.local` | `ADMIN` | Administra una segunda organización; sirve para comprobar el aislamiento de datos. |
 
-El backend aplica las migraciones al arrancar; el seed se ejecuta después y también crea proveedores y solicitudes ficticias, una por cada situación: borrador, pendiente, doble aprobación y bloqueadas. Los paneles de cada rol son preliminares y sus cifras son ilustrativas, salvo el número de proveedores y el de solicitudes del operador. La aprobación y el rechazo de solicitudes todavía no están implementados.
+El backend aplica las migraciones al arrancar; el seed se ejecuta después y también crea proveedores y solicitudes ficticias, una por cada situación: borrador, pendiente, doble aprobación, bloqueadas, aprobada y rechazada. Los paneles de cada rol son preliminares y sus cifras son ilustrativas, salvo el número de proveedores, el de solicitudes del operador y todas las del aprobador.
 
 Endpoints implementados:
 
@@ -42,8 +42,11 @@ Endpoints implementados:
 - `POST /api/v1/payment-requests`: crear un borrador, `ADMIN` u `OPERATOR`.
 - `PATCH /api/v1/payment-requests/{id}` y `POST /api/v1/payment-requests/{id}/submit`: editar o enviar un borrador, solo quien lo creó.
 - `POST /api/v1/payment-requests/{id}/reassess`: reevaluar una solicitud bloqueada, `ADMIN` u `OPERATOR`.
+- `POST /api/v1/payment-requests/{id}/approve` (`note` opcional) y `POST /api/v1/payment-requests/{id}/reject` (`reason` obligatorio): `APPROVER` distinto de quien la creó y que no haya decidido ya.
 
 Al enviar una solicitud se aplican las reglas: R01 (proveedor sin cuenta verificada) y R02 (IBAN distinto del verificado) la bloquean; R04 exige dos aprobaciones si el importe alcanza el umbral, 5.000 € por defecto. R03 impide registrar dos veces la misma factura de un proveedor (HTTP 409), sin distinguir mayúsculas, espacios ni signos; si la anterior fue rechazada, se puede volver a presentar.
+
+Antes de cada aprobación la solicitud se evalúa de nuevo: si la cuenta del proveedor ha cambiado, queda bloqueada. Una solicitud bloqueada puede rechazarse. El motivo de estas reglas está en `01_DOCUMENTACION/Decisiones_y_lecciones.md`.
 
 Cada usuario accede solo a los datos de su organización y el IBAN se devuelve enmascarado. Una cuenta nueva queda pendiente y no sustituye a la activa hasta que se verifica; si se rechaza, la anterior sigue activa. La verificación es una declaración interna: PayShield no consulta al banco.
 
