@@ -39,7 +39,7 @@ export function SuppliersPage({ user, onLogout }: { user: RoleUser; onLogout: ()
         setTotal(result.total);
       })
       .catch((requestError: unknown) => {
-        if (isCurrent) setError(requestError instanceof Error ? requestError.message : "No se pudo cargar el listado.");
+        if (isCurrent) setError(requestError instanceof Error ? requestError.message : "Could not load the list.");
       });
     return () => { isCurrent = false; };
   }, [query]);
@@ -61,35 +61,35 @@ export function SuppliersPage({ user, onLogout }: { user: RoleUser; onLogout: ()
     setQuery((current) => ({ ...current, offset }));
   }
 
-  return <RoleShell user={user} onLogout={onLogout} className="suppliers-page" title="Proveedores" subtitle="Cuentas bancarias de referencia con las que se comparará cada solicitud de pago.">
+  return <RoleShell user={user} onLogout={onLogout} className="suppliers-page" title="Suppliers" subtitle="Reference bank accounts that every payment request will be compared against.">
     <div className="suppliers-toolbar">
       <form role="search" onSubmit={handleSearch}>
-        <input name="search" type="search" aria-label="Buscar por nombre o código" placeholder="Nombre o código" maxLength={180} />
-        <button className="secondary-button">Buscar</button>
+        <input name="search" type="search" aria-label="Search by name or code" placeholder="Name or code" maxLength={180} />
+        <button className="secondary-button">Search</button>
       </form>
-      {canEdit && <button className="primary-button" onClick={() => setDialog({ type: "create" })}>Nuevo proveedor</button>}
+      {canEdit && <button className="primary-button" onClick={() => setDialog({ type: "create" })}>New supplier</button>}
     </div>
 
     {notice && <p className="notice-message" role="status">{notice}</p>}
     {error && <p className="error-message" role="alert">{error}</p>}
-    {!error && suppliers === null && <p className="suppliers-empty">Cargando proveedores…</p>}
-    {suppliers?.length === 0 && <p className="suppliers-empty">{query.search ? "Ningún proveedor coincide con la búsqueda." : "Todavía no hay proveedores registrados."}</p>}
+    {!error && suppliers === null && <p className="suppliers-empty">Loading suppliers…</p>}
+    {suppliers?.length === 0 && <p className="suppliers-empty">{query.search ? "No supplier matches the search." : "No suppliers registered yet."}</p>}
 
     {suppliers !== null && suppliers.length > 0 && <div className="suppliers-table-wrapper">
       <table className="suppliers-table">
-        <thead><tr><th>Código</th><th>Proveedor</th><th>Cuenta activa</th><th>Pendiente de verificar</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Code</th><th>Supplier</th><th>Active account</th><th>Pending verification</th><th>Actions</th></tr></thead>
         <tbody>{suppliers.map((supplier) => {
           const { active_account: active, pending_account: pending } = supplier;
           return <tr key={supplier.id}>
             <td>{supplier.supplier_code}</td>
-            <td>{supplier.legal_name}{!supplier.is_active && <span className="inactive-label"> (inactivo)</span>}<small>{supplier.contact_email ?? "Sin email"}</small></td>
-            <td>{active ? <AccountSummary account={active} /> : <span className="account-status pending">Sin cuenta activa</span>}</td>
+            <td>{supplier.legal_name}{!supplier.is_active && <span className="inactive-label"> (inactive)</span>}<small>{supplier.contact_email ?? "No email"}</small></td>
+            <td>{active ? <AccountSummary account={active} /> : <span className="account-status pending">No active account</span>}</td>
             <td>{pending ? <AccountSummary account={pending} /> : "—"}</td>
             <td><div className="row-actions">
-              {canEdit && <button className="secondary-button" aria-label={`Editar ${supplier.legal_name}`} onClick={() => setDialog({ type: "edit", supplier })}>Editar</button>}
-              {canEdit && !pending && <button className="secondary-button" aria-label={`${active ? "Cambiar" : "Registrar"} cuenta de ${supplier.legal_name}`} onClick={() => setDialog({ type: "account", supplier })}>{active ? "Cambiar cuenta" : "Registrar cuenta"}</button>}
-              {canVerify && pending && pending.requested_by !== user.id && <button className="secondary-button" aria-label={`Verificar cuenta de ${supplier.legal_name}`} onClick={() => setDialog({ type: "verify", supplier, account: pending })}>Verificar</button>}
-              <button className="secondary-button" aria-label={`Historial de cuentas de ${supplier.legal_name}`} onClick={() => setDialog({ type: "history", supplier })}>Historial</button>
+              {canEdit && <button className="secondary-button" aria-label={`Edit ${supplier.legal_name}`} onClick={() => setDialog({ type: "edit", supplier })}>Edit</button>}
+              {canEdit && !pending && <button className="secondary-button" aria-label={`${active ? "Change" : "Register"} account of ${supplier.legal_name}`} onClick={() => setDialog({ type: "account", supplier })}>{active ? "Change account" : "Register account"}</button>}
+              {canVerify && pending && pending.requested_by !== user.id && <button className="secondary-button" aria-label={`Verify account of ${supplier.legal_name}`} onClick={() => setDialog({ type: "verify", supplier, account: pending })}>Verify</button>}
+              <button className="secondary-button" aria-label={`Account history of ${supplier.legal_name}`} onClick={() => setDialog({ type: "history", supplier })}>History</button>
             </div></td>
           </tr>;
         })}</tbody>
@@ -97,11 +97,11 @@ export function SuppliersPage({ user, onLogout }: { user: RoleUser; onLogout: ()
     </div>}
 
     {total > PAGE_SIZE && <div className="pagination">
-      <button className="secondary-button" disabled={query.offset === 0} onClick={() => goToOffset(query.offset - PAGE_SIZE)}>Anterior</button>
-      <span>{query.offset + 1}–{Math.min(query.offset + PAGE_SIZE, total)} de {total}</span>
-      <button className="secondary-button" disabled={query.offset + PAGE_SIZE >= total} onClick={() => goToOffset(query.offset + PAGE_SIZE)}>Siguiente</button>
+      <button className="secondary-button" disabled={query.offset === 0} onClick={() => goToOffset(query.offset - PAGE_SIZE)}>Previous</button>
+      <span>{query.offset + 1}–{Math.min(query.offset + PAGE_SIZE, total)} of {total}</span>
+      <button className="secondary-button" disabled={query.offset + PAGE_SIZE >= total} onClick={() => goToOffset(query.offset + PAGE_SIZE)}>Next</button>
     </div>}
-    <p className="suppliers-footnote">La verificación de una cuenta es una declaración interna de tu organización, no una confirmación del banco.</p>
+    <p className="suppliers-footnote">Verifying an account is an internal statement by your organization, not a confirmation from the bank.</p>
 
     {dialog?.type === "create" && <SupplierFormDialog onClose={() => setDialog(null)} onSaved={handleSaved} />}
     {dialog?.type === "edit" && <SupplierFormDialog supplier={dialog.supplier} onClose={() => setDialog(null)} onSaved={handleSaved} />}

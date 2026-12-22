@@ -10,14 +10,14 @@ type Member = { id: string; full_name: string; email: string; role: string; is_a
 type Organization = { name: string; approval_threshold_eur: string };
 
 const ROLES = [
-  ["OPERATOR", "Operador: proveedores y solicitudes"],
-  ["APPROVER", "Aprobador: verifica cuentas y decide"],
-  ["AUDITOR", "Auditor: solo lectura"],
-  ["ADMIN", "Administrador: usuarios y configuración"],
+  ["OPERATOR", "Operator: suppliers and requests"],
+  ["APPROVER", "Approver: verifies accounts and decides"],
+  ["AUDITOR", "Auditor: read only"],
+  ["ADMIN", "Administrator: users and settings"],
 ];
 
 function getMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "No se pudo completar la operación.";
+  return error instanceof Error ? error.message : "The operation could not be completed.";
 }
 
 export function OrganizationPage({ user, onLogout }: { user: RoleUser; onLogout: () => void }) {
@@ -56,7 +56,7 @@ export function OrganizationPage({ user, onLogout }: { user: RoleUser; onLogout:
     const approval_threshold_eur = text(new FormData(event.currentTarget), "threshold");
     void save(
       async () => setOrganization(await apiRequest<Organization>("/organization", { method: "PATCH", body: { approval_threshold_eur } })),
-      "Umbral actualizado. Las solicitudes ya enviadas no necesitarán menos aprobaciones que antes.",
+      "Threshold updated. Requests already submitted will not need fewer approvals than before.",
     );
   }
 
@@ -64,7 +64,7 @@ export function OrganizationPage({ user, onLogout }: { user: RoleUser; onLogout:
     void save(async () => {
       await apiRequest(`/users/${member.id}`, { method: "PATCH", body: { is_active: !member.is_active } });
       await loadMembers();
-    }, `${member.full_name}: cuenta ${member.is_active ? "desactivada" : "reactivada"}.`);
+    }, `${member.full_name}: account ${member.is_active ? "deactivated" : "reactivated"}.`);
   }
 
   async function handleCreate(data: FormData) {
@@ -74,42 +74,42 @@ export function OrganizationPage({ user, onLogout }: { user: RoleUser; onLogout:
     });
     setIsCreating(false);
     setError("");
-    setNotice("Usuario creado. Comunícale su contraseña por un canal seguro.");
+    setNotice("User created. Share their password through a secure channel.");
     await loadMembers().catch((requestError: unknown) => setError(getMessage(requestError)));
   }
 
-  return <RoleShell user={user} onLogout={onLogout} className="payments-page" title="Organización" subtitle={organization ? `${organization.name}: personas con acceso y control de importes altos.` : "Personas con acceso y control de importes altos."}>
+  return <RoleShell user={user} onLogout={onLogout} className="payments-page" title="Organization" subtitle={organization ? `${organization.name}: people with access, and control of large amounts.` : "People with access, and control of large amounts."}>
     {notice && <p className="notice-message" role="status">{notice}</p>}
     {error && <p className="error-message" role="alert">{error}</p>}
 
     <section className="organization-section" aria-labelledby="threshold-title">
-      <h2 id="threshold-title">Doble aprobación</h2>
-      <p className="dialog-note">Las solicitudes de este importe o superior necesitan dos aprobadores distintos.</p>
+      <h2 id="threshold-title">Dual approval</h2>
+      <p className="dialog-note">Requests of this amount or more need two different approvers.</p>
       {organization && <form className="suppliers-toolbar threshold-form" onSubmit={handleThreshold}>
-        <label>Umbral (EUR)<input key={organization.approval_threshold_eur} name="threshold" type="number" min="0.01" step="0.01" defaultValue={organization.approval_threshold_eur} required /></label>
-        <button className="secondary-button" disabled={isSaving}>Guardar umbral</button>
+        <label>Threshold (EUR)<input key={organization.approval_threshold_eur} name="threshold" type="number" min="0.01" step="0.01" defaultValue={organization.approval_threshold_eur} required /></label>
+        <button className="secondary-button" disabled={isSaving}>Save threshold</button>
       </form>}
     </section>
 
     <section className="organization-section" aria-labelledby="users-title">
-      <div className="suppliers-toolbar"><h2 id="users-title">Usuarios</h2><button className="primary-button" onClick={() => setIsCreating(true)}>Nuevo usuario</button></div>
+      <div className="suppliers-toolbar"><h2 id="users-title">Users</h2><button className="primary-button" onClick={() => setIsCreating(true)}>New user</button></div>
       {members && <div className="suppliers-table-wrapper"><table className="suppliers-table">
-        <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>{members.map((member) => <tr key={member.id}>
           <td>{member.full_name}</td>
           <td>{member.email}</td>
           <td>{member.role}</td>
-          <td><span className={`account-status ${member.is_active ? "" : "blocked"}`}>{member.is_active ? "Activo" : "Desactivado"}</span></td>
-          <td>{member.id === user.id ? "Tu cuenta" : <button className="secondary-button" disabled={isSaving} aria-label={`${member.is_active ? "Desactivar" : "Reactivar"} a ${member.full_name}`} onClick={() => toggle(member)}>{member.is_active ? "Desactivar" : "Reactivar"}</button>}</td>
+          <td><span className={`account-status ${member.is_active ? "" : "blocked"}`}>{member.is_active ? "Active" : "Deactivated"}</span></td>
+          <td>{member.id === user.id ? "Your account" : <button className="secondary-button" disabled={isSaving} aria-label={`${member.is_active ? "Deactivate" : "Reactivate"} ${member.full_name}`} onClick={() => toggle(member)}>{member.is_active ? "Deactivate" : "Reactivate"}</button>}</td>
         </tr>)}</tbody>
       </table></div>}
     </section>
 
-    {isCreating && <FormDialog title="Nuevo usuario" submitLabel="Crear usuario" onSubmit={handleCreate} onClose={() => setIsCreating(false)}>
-      <label>Nombre<input name="full_name" maxLength={120} required /></label>
+    {isCreating && <FormDialog title="New user" submitLabel="Create user" onSubmit={handleCreate} onClose={() => setIsCreating(false)}>
+      <label>Name<input name="full_name" maxLength={120} required /></label>
       <label>Email<input name="email" type="email" autoComplete="off" maxLength={255} required /></label>
-      <label>Rol<select name="role" defaultValue="OPERATOR">{ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <PasswordField label="Contraseña inicial (mínimo 12 caracteres)" name="password" autoComplete="new-password" minLength={12} maxLength={128} required />
+      <label>Role<select name="role" defaultValue="OPERATOR">{ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <PasswordField label="Initial password (at least 12 characters)" name="password" autoComplete="new-password" minLength={12} maxLength={128} required />
     </FormDialog>}
   </RoleShell>;
 }

@@ -24,7 +24,7 @@ export function FormDialog({ title, submitLabel, children, onSubmit, onClose }: 
     try {
       await onSubmit(data);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "No se pudo guardar.");
+      setError(requestError instanceof Error ? requestError.message : "Could not save.");
       setIsSaving(false);
     }
   }
@@ -35,8 +35,8 @@ export function FormDialog({ title, submitLabel, children, onSubmit, onClose }: 
       {children}
       {error && <p className="error-message" role="alert">{error}</p>}
       <div className="dialog-actions">
-        <button type="button" className="secondary-button" onClick={onClose}>Cancelar</button>
-        <button className="primary-button" disabled={isSaving}>{isSaving ? "Guardando…" : submitLabel}</button>
+        <button type="button" className="secondary-button" onClick={onClose}>Cancel</button>
+        <button className="primary-button" disabled={isSaving}>{isSaving ? "Saving…" : submitLabel}</button>
       </div>
     </form>
   </dialog>;

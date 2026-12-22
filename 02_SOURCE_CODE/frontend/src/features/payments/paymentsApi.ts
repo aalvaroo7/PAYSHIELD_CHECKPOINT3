@@ -3,12 +3,12 @@ import { apiRequest } from "../../lib/api";
 export type PaymentStatus = "DRAFT" | "BLOCKED" | "PENDING_APPROVAL" | "PENDING_SECOND_APPROVAL" | "APPROVED" | "REJECTED";
 
 export const STATUS_LABELS: Record<PaymentStatus, string> = {
-  DRAFT: "Borrador",
-  BLOCKED: "Bloqueada",
-  PENDING_APPROVAL: "Pendiente de aprobación",
-  PENDING_SECOND_APPROVAL: "Pendiente de segunda aprobación",
-  APPROVED: "Aprobada",
-  REJECTED: "Rechazada",
+  DRAFT: "Draft",
+  BLOCKED: "Blocked",
+  PENDING_APPROVAL: "Pending approval",
+  PENDING_SECOND_APPROVAL: "Pending second approval",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
 };
 
 export type Assessment = {
@@ -99,7 +99,7 @@ export function rejectPaymentRequest(id: string, reason: string): Promise<Paymen
 }
 
 export function formatAmount(amount: string): string {
-  return Number(amount).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+  return Number(amount).toLocaleString("en-GB", { style: "currency", currency: "EUR" });
 }
 
 /** Dates without time are formatted as they are, so that the time zone cannot move them to another day. */

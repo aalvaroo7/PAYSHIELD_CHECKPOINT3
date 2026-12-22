@@ -4,23 +4,23 @@ import { createSupplier, listBankAccounts, registerBankAccount, updateSupplier, 
 import type { AccountStatus, BankAccount, Supplier, Verification, VerificationMethod } from "./suppliersApi";
 
 const STATUS_LABELS: Record<AccountStatus, string> = {
-  PENDING_VERIFICATION: "Pendiente de verificación",
-  VERIFIED: "Activa y verificada",
-  REJECTED: "Rechazada",
-  SUPERSEDED: "Sustituida",
+  PENDING_VERIFICATION: "Pending verification",
+  VERIFIED: "Active and verified",
+  REJECTED: "Rejected",
+  SUPERSEDED: "Superseded",
 };
 
 const METHOD_LABELS: Record<VerificationMethod, string> = {
-  KNOWN_CONTACT_CHANNEL: "Otro canal de contacto ya conocido",
-  PHONE_CALL: "Llamada a un teléfono ya conocido",
-  IN_PERSON: "En persona",
+  KNOWN_CONTACT_CHANNEL: "Another known contact channel",
+  PHONE_CALL: "Call to a known phone number",
+  IN_PERSON: "In person",
 };
 
 type DialogProps = { onClose: () => void; onSaved: (message: string) => void };
 
 function AccountFields() {
   return <>
-    <label>Titular de la cuenta<input name="account_holder" maxLength={180} required /></label>
+    <label>Account holder<input name="account_holder" maxLength={180} required /></label>
     <label>IBAN<input name="iban" autoComplete="off" maxLength={50} placeholder="ES00 0000 0000 0000 0000 0000" required /></label>
   </>;
 }
@@ -40,21 +40,21 @@ export function SupplierFormDialog({ supplier, onClose, onSaved }: DialogProps &
     };
     if (supplier) {
       await updateSupplier(supplier.id, { ...details, is_active: data.has("is_active") });
-      onSaved("Proveedor actualizado.");
+      onSaved("Supplier updated.");
     } else {
       await createSupplier({ ...details, supplier_code: text(data, "supplier_code"), bank_account: readAccount(data) });
-      onSaved("Proveedor registrado. Su cuenta queda pendiente de verificación.");
+      onSaved("Supplier registered. Its account is pending verification.");
     }
   }
 
-  return <FormDialog title={supplier ? `Editar ${supplier.supplier_code}` : "Nuevo proveedor"} submitLabel="Guardar" onSubmit={handleSubmit} onClose={onClose}>
-    {!supplier && <label>Código interno<input name="supplier_code" maxLength={40} required /></label>}
-    <label>Nombre legal<input name="legal_name" defaultValue={supplier?.legal_name} maxLength={180} required /></label>
-    <label>NIF/CIF (opcional)<input name="tax_id" defaultValue={supplier?.tax_id ?? ""} maxLength={40} /></label>
-    <label>Email de contacto (opcional)<input name="contact_email" type="email" defaultValue={supplier?.contact_email ?? ""} maxLength={255} /></label>
-    <label>Teléfono de contacto (opcional)<input name="contact_phone" type="tel" defaultValue={supplier?.contact_phone ?? ""} maxLength={40} /></label>
+  return <FormDialog title={supplier ? `Edit ${supplier.supplier_code}` : "New supplier"} submitLabel="Save" onSubmit={handleSubmit} onClose={onClose}>
+    {!supplier && <label>Internal code<input name="supplier_code" maxLength={40} required /></label>}
+    <label>Legal name<input name="legal_name" defaultValue={supplier?.legal_name} maxLength={180} required /></label>
+    <label>Tax ID (optional)<input name="tax_id" defaultValue={supplier?.tax_id ?? ""} maxLength={40} /></label>
+    <label>Contact email (optional)<input name="contact_email" type="email" defaultValue={supplier?.contact_email ?? ""} maxLength={255} /></label>
+    <label>Contact phone (optional)<input name="contact_phone" type="tel" defaultValue={supplier?.contact_phone ?? ""} maxLength={40} /></label>
     {supplier
-      ? <label className="checkbox-label"><input name="is_active" type="checkbox" defaultChecked={supplier.is_active} /> Proveedor activo</label>
+      ? <label className="checkbox-label"><input name="is_active" type="checkbox" defaultChecked={supplier.is_active} /> Active supplier</label>
       : <AccountFields />}
   </FormDialog>;
 }
@@ -62,11 +62,11 @@ export function SupplierFormDialog({ supplier, onClose, onSaved }: DialogProps &
 export function ChangeAccountDialog({ supplier, onClose, onSaved }: DialogProps & { supplier: Supplier }) {
   async function handleSubmit(data: FormData) {
     await registerBankAccount(supplier.id, readAccount(data));
-    onSaved(`Nueva cuenta de ${supplier.legal_name} pendiente de verificación.`);
+    onSaved(`New account for ${supplier.legal_name} pending verification.`);
   }
 
-  return <FormDialog title={supplier.active_account ? "Cambiar cuenta" : "Registrar cuenta"} submitLabel="Solicitar verificación" onSubmit={handleSubmit} onClose={onClose}>
-    <p className="dialog-note">{supplier.legal_name}{supplier.active_account && <><br />La cuenta actual ({supplier.active_account.iban_masked}) seguirá activa hasta que otra persona verifique la nueva.</>}</p>
+  return <FormDialog title={supplier.active_account ? "Change account" : "Register account"} submitLabel="Request verification" onSubmit={handleSubmit} onClose={onClose}>
+    <p className="dialog-note">{supplier.legal_name}{supplier.active_account && <><br />The current account ({supplier.active_account.iban_masked}) stays active until someone else verifies the new one.</>}</p>
     <AccountFields />
   </FormDialog>;
 }
@@ -76,21 +76,21 @@ export function VerifyAccountDialog({ supplier, account, onClose, onSaved }: Dia
     const result = text(data, "result") as Verification["result"];
     const verification_method = text(data, "verification_method") as VerificationMethod;
     await verifyBankAccount(supplier.id, account.id, { result, verification_method, note: text(data, "note") });
-    onSaved(result === "VERIFIED" ? `Cuenta de ${supplier.legal_name} verificada y activa.` : `Cuenta de ${supplier.legal_name} rechazada.`);
+    onSaved(result === "VERIFIED" ? `Account for ${supplier.legal_name} verified and active.` : `Account for ${supplier.legal_name} rejected.`);
   }
 
-  return <FormDialog title="Verificar cuenta" submitLabel="Registrar resultado" onSubmit={handleSubmit} onClose={onClose}>
+  return <FormDialog title="Verify account" submitLabel="Record result" onSubmit={handleSubmit} onClose={onClose}>
     <p className="dialog-note">{supplier.legal_name}<br />{account.account_holder}<br />{account.iban_masked}</p>
-    <p className="dialog-note">Contacta con el proveedor por un canal que ya conocías, nunca con los datos de la factura o del correo recibido. PayShield registra tu declaración; no consulta al banco.</p>
-    <label>Resultado<select name="result" defaultValue="" required>
-      <option value="" disabled>Selecciona…</option>
-      <option value="VERIFIED">Los datos son correctos: activar la cuenta</option>
-      <option value="REJECTED">No se confirma: rechazar la cuenta</option>
+    <p className="dialog-note">Contact the supplier through a channel you already knew, never with the details on the invoice or in the email received. PayShield records your statement; it does not check with the bank.</p>
+    <label>Result<select name="result" defaultValue="" required>
+      <option value="" disabled>Select…</option>
+      <option value="VERIFIED">The details are correct: activate the account</option>
+      <option value="REJECTED">Not confirmed: reject the account</option>
     </select></label>
-    <label>Método<select name="verification_method" defaultValue="PHONE_CALL">
+    <label>Method<select name="verification_method" defaultValue="PHONE_CALL">
       {Object.entries(METHOD_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
-    <label>¿Qué has comprobado y cómo?<textarea name="note" rows={4} maxLength={1000} required /></label>
+    <label>What did you check, and how?<textarea name="note" rows={4} maxLength={1000} required /></label>
   </FormDialog>;
 }
 
@@ -102,22 +102,22 @@ export function AccountHistoryDialog({ supplier, onClose }: { supplier: Supplier
   useEffect(() => {
     if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
     listBankAccounts(supplier.id).then(setAccounts).catch((requestError: unknown) => {
-      setError(requestError instanceof Error ? requestError.message : "No se pudo cargar el historial.");
+      setError(requestError instanceof Error ? requestError.message : "Could not load the history.");
     });
   }, [supplier.id]);
 
   return <dialog ref={dialogRef} className="supplier-dialog" aria-labelledby="supplier-dialog-title" onClose={onClose}>
-    <h2 id="supplier-dialog-title">Cuentas de {supplier.legal_name}</h2>
+    <h2 id="supplier-dialog-title">Accounts of {supplier.legal_name}</h2>
     {error && <p className="error-message" role="alert">{error}</p>}
-    {!error && accounts === null && <p className="dialog-note">Cargando…</p>}
-    {accounts?.length === 0 && <p className="dialog-note">Todavía no hay cuentas registradas.</p>}
+    {!error && accounts === null && <p className="dialog-note">Loading…</p>}
+    {accounts?.length === 0 && <p className="dialog-note">No accounts registered yet.</p>}
     <ul className="account-history">{accounts?.map((account) => <li key={account.id}>
       <strong>{STATUS_LABELS[account.status]}</strong>
       <span>{account.account_holder} · {account.iban_masked}</span>
-      <small>Registrada: {new Date(account.requested_at).toLocaleString("es-ES")}</small>
-      {account.verified_at && <small>Revisada: {new Date(account.verified_at).toLocaleString("es-ES")}{account.verification_method && ` · ${METHOD_LABELS[account.verification_method]}`}</small>}
+      <small>Registered: {new Date(account.requested_at).toLocaleString("en-GB")}</small>
+      {account.verified_at && <small>Reviewed: {new Date(account.verified_at).toLocaleString("en-GB")}{account.verification_method && ` · ${METHOD_LABELS[account.verification_method]}`}</small>}
       {account.verification_note && <small>{account.verification_note}</small>}
     </li>)}</ul>
-    <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onClose}>Cerrar</button></div>
+    <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onClose}>Close</button></div>
   </dialog>;
 }

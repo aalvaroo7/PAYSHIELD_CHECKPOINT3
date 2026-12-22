@@ -58,7 +58,7 @@ def get_request(
         query = query.with_for_update().execution_options(populate_existing=True)
     request = db.scalar(query)
     if request is None:
-        raise NotFoundError("PAYMENT_REQUEST_NOT_FOUND", "La solicitud no existe.")
+        raise NotFoundError("PAYMENT_REQUEST_NOT_FOUND", "The request does not exist.")
     return request
 
 
@@ -122,7 +122,7 @@ def reassess_request(db: Session, actor: User, request_id: UUID) -> PaymentReque
     """Evaluate a blocked request again, for example after its supplier's account has been verified."""
     request = get_request(db, actor.organization_id, request_id, for_update=True)
     if request.status != BLOCKED:
-        raise ConflictError("PAYMENT_REQUEST_NOT_BLOCKED", "Solo se puede reevaluar una solicitud bloqueada.")
+        raise ConflictError("PAYMENT_REQUEST_NOT_BLOCKED", "Only a blocked request can be reassessed.")
     assess_again(db, actor, request)
     db.commit()
     return request
@@ -175,22 +175,22 @@ def _assess(db: Session, actor: User, request: PaymentRequest, supplier: Supplie
 def _get_own_draft(db: Session, actor: User, request_id: UUID) -> PaymentRequest:
     request = get_request(db, actor.organization_id, request_id, for_update=True)
     if request.created_by != actor.id:
-        raise ForbiddenError("NOT_REQUEST_CREATOR", "Solo quien creó la solicitud puede modificarla o enviarla.")
+        raise ForbiddenError("NOT_REQUEST_CREATOR", "Only the person who created the request can edit or submit it.")
     if request.status != DRAFT:
-        raise ConflictError("PAYMENT_REQUEST_NOT_DRAFT", "La solicitud ya se ha enviado y no puede modificarse.")
+        raise ConflictError("PAYMENT_REQUEST_NOT_DRAFT", "The request was already submitted and cannot be changed.")
     return request
 
 
 def _get_active_supplier(db: Session, actor: User, supplier_id: UUID, *, for_update: bool = False) -> Supplier:
     supplier = get_supplier(db, actor.organization_id, supplier_id, for_update=for_update)
     if not supplier.is_active:
-        raise ConflictError("SUPPLIER_INACTIVE", "El proveedor está inactivo.")
+        raise ConflictError("SUPPLIER_INACTIVE", "The supplier is inactive.")
     return supplier
 
 
 def _check_dates(request: PaymentRequest) -> None:
     if request.due_date is not None and request.due_date < request.invoice_date:
-        raise DomainError("INVALID_DUE_DATE", "El vencimiento no puede ser anterior a la fecha de la factura.")
+        raise DomainError("INVALID_DUE_DATE", "The due date cannot be earlier than the invoice date.")
 
 
 def _flush_unique(db: Session, actor: User, supplier_id: UUID, invoice_number: str) -> None:
@@ -211,5 +211,5 @@ def _flush_unique(db: Session, actor: User, supplier_id: UUID, invoice_number: s
             record_audit(db, actor, DUPLICATE, ENTITY_TYPE, existing_id)
             db.commit()
         raise ConflictError(
-            "DUPLICATE_PAYMENT_REQUEST", "Ya existe una solicitud de este proveedor con ese número de factura."
+            "DUPLICATE_PAYMENT_REQUEST", "A request from this supplier with that invoice number already exists."
         ) from exc

@@ -41,7 +41,7 @@ def get_supplier(db: Session, organization_id: UUID, supplier_id: UUID, *, for_u
         query = query.with_for_update().execution_options(populate_existing=True)
     supplier = db.scalar(query)
     if supplier is None:
-        raise NotFoundError("SUPPLIER_NOT_FOUND", "El proveedor no existe.")
+        raise NotFoundError("SUPPLIER_NOT_FOUND", "The supplier does not exist.")
     return supplier
 
 
@@ -59,7 +59,7 @@ def create_supplier(db: Session, actor: User, data: SupplierCreate) -> Supplier:
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise ConflictError("SUPPLIER_CODE_EXISTS", "Ya existe un proveedor con ese código.") from exc
+        raise ConflictError("SUPPLIER_CODE_EXISTS", "A supplier with that code already exists.") from exc
     record_audit(db, actor, CREATED, ENTITY_TYPE, supplier.id, {"supplier_code": supplier.supplier_code})
     if data.bank_account is not None:
         add_pending_account(db, actor, supplier, data.bank_account)

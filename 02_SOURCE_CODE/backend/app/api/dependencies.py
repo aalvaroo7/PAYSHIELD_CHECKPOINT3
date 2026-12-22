@@ -27,7 +27,7 @@ def get_current_user(
     token: Annotated[str | None, Depends(session_cookie)],
     db: Annotated[Session, Depends(get_db)],
 ) -> User:
-    unauthorized = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Credenciales no válidas")
+    unauthorized = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     if token is None:
         raise unauthorized
     try:

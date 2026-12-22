@@ -16,15 +16,15 @@ type Summary = {
 type Card = { kicker: string; caption: string; href?: string; action?: string; className?: string };
 
 const CARDS: Record<keyof Summary, Card> = {
-  drafts: { kicker: "Borradores", caption: "solicitudes sin enviar", href: "#/solicitudes", action: "Ver solicitudes" },
-  pending_approval: { kicker: "Pendientes", caption: "solicitudes esperando una decisión", href: "#/solicitudes", action: "Ver solicitudes" },
-  blocked: { kicker: "Bloqueadas", caption: "por la cuenta bancaria del proveedor", href: "#/solicitudes", action: "Ver solicitudes", className: "warning-card" },
-  approved: { kicker: "Aprobadas", caption: "visto bueno interno completado" },
-  rejected: { kicker: "Rechazadas", caption: "solicitudes descartadas con motivo" },
-  pending_bank_accounts: { kicker: "Cuentas por verificar", caption: "altas o cambios bancarios pendientes", href: "#/proveedores", action: "Ver proveedores" },
-  suppliers: { kicker: "Proveedores", caption: "registrados en tu organización", href: "#/proveedores", action: "Ver proveedores" },
-  active_users: { kicker: "Usuarios", caption: "activos en tu organización", href: "#/organizacion", action: "Gestionar usuarios" },
-  audit_events: { kicker: "Auditoría", caption: "acciones registradas", href: "#/auditoria", action: "Explorar historial" },
+  drafts: { kicker: "Drafts", caption: "requests not yet submitted", href: "#/requests", action: "View requests" },
+  pending_approval: { kicker: "Pending", caption: "requests awaiting a decision", href: "#/requests", action: "View requests" },
+  blocked: { kicker: "Blocked", caption: "because of the supplier's bank account", href: "#/requests", action: "View requests", className: "warning-card" },
+  approved: { kicker: "Approved", caption: "internal sign-off completed" },
+  rejected: { kicker: "Rejected", caption: "requests turned down with a reason" },
+  pending_bank_accounts: { kicker: "Accounts to verify", caption: "new or changed bank details pending", href: "#/suppliers", action: "View suppliers" },
+  suppliers: { kicker: "Suppliers", caption: "registered in your organization", href: "#/suppliers", action: "View suppliers" },
+  active_users: { kicker: "Users", caption: "active in your organization", href: "#/organization", action: "Manage users" },
+  audit_events: { kicker: "Audit", caption: "recorded actions", href: "#/audit", action: "Explore history" },
 };
 
 /** Counters of the organization, all of them calculated by the backend. The first one is highlighted. */
@@ -34,13 +34,13 @@ export function Dashboard({ cards }: { cards: (keyof Summary)[] }) {
 
   useEffect(() => {
     apiRequest<Summary>("/dashboard/summary").then(setSummary).catch((requestError: unknown) => {
-      setError(requestError instanceof Error ? requestError.message : "No se pudo cargar el resumen.");
+      setError(requestError instanceof Error ? requestError.message : "Could not load the summary.");
     });
   }, []);
 
   return <>
     {error && <p className="error-message" role="alert">{error}</p>}
-    <section className="role-grid" aria-label="Resumen">{cards.map((name, index) => {
+    <section className="role-grid" aria-label="Summary">{cards.map((name, index) => {
       const card = CARDS[name];
       return <article key={name} className={`${index === 0 ? "role-hero-card" : "role-card"} ${card.className ?? ""}`}>
         <span className="card-kicker">{card.kicker}</span>

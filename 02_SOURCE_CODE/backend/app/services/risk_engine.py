@@ -38,7 +38,7 @@ def assess(
                 "R01",
                 "UNVERIFIED_BANK_ACCOUNT",
                 "BLOCKING",
-                "El proveedor no tiene una cuenta verificada. Un aprobador debe verificarla antes de reevaluar.",
+                "The supplier has no verified account. An approver must verify it before reassessing.",
             )
         )
     elif beneficiary_fingerprint != verified_fingerprint:
@@ -47,8 +47,8 @@ def assess(
                 "R02",
                 "IBAN_MISMATCH",
                 "BLOCKING",
-                "El IBAN no coincide con la cuenta verificada del proveedor. Confírmalo por un canal conocido, "
-                "nunca con los datos de la factura.",
+                "The IBAN does not match the supplier's verified account. Confirm it through a known channel, "
+                "never with the details on the invoice.",
             )
         )
     blocked = bool(findings)
@@ -60,7 +60,7 @@ def assess(
                 "R04",
                 "HIGH_AMOUNT",
                 "INFO",
-                "El importe alcanza el umbral aplicado a la solicitud: se necesitan dos aprobaciones independientes.",
+                "The amount reaches the threshold applied to the request: two independent approvals are needed.",
             )
         )
     return Assessment(

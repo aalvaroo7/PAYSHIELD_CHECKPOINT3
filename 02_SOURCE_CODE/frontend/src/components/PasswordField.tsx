@@ -10,7 +10,7 @@ export function PasswordField({ label, ...input }: { label: string } & Omit<Comp
     <label htmlFor={id}>{label}</label>
     <div>
       <input {...input} id={id} type={isVisible ? "text" : "password"} />
-      <button type="button" aria-label={isVisible ? "Ocultar contraseña" : "Mostrar contraseña"} aria-controls={id} onClick={() => setIsVisible(!isVisible)}>{isVisible ? "Ocultar" : "Mostrar"}</button>
+      <button type="button" aria-label={isVisible ? "Hide password" : "Show password"} aria-controls={id} onClick={() => setIsVisible(!isVisible)}>{isVisible ? "Hide" : "Show"}</button>
     </div>
   </div>;
 }

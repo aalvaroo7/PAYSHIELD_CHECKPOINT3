@@ -3,6 +3,6 @@ import { RoleShell, RoleUser } from "./RoleShell";
 import "../styles/operator.css";
 
 export function OperatorPage({ user, onLogout }: { user: RoleUser; onLogout: () => void }) {
-  return <RoleShell user={user} onLogout={onLogout} className="operator-page" title="Haz que cada pago cuente." subtitle="Prepara solicitudes claras y envíalas a una revisión independiente."><Dashboard cards={["drafts", "pending_approval", "blocked", "approved", "rejected", "pending_bank_accounts"]} /><section className="permission-note"><span>OPERATOR</span><p>Puede gestionar proveedores y sus cuentas, y crear o enviar solicitudes. No puede verificar cuentas ni aprobar solicitudes.</p></section></RoleShell>;
+  return <RoleShell user={user} onLogout={onLogout} className="operator-page" title="Make every payment count." subtitle="Prepare clear requests and send them for independent review."><Dashboard cards={["drafts", "pending_approval", "blocked", "approved", "rejected", "pending_bank_accounts"]} /><section className="permission-note"><span>OPERATOR</span><p>Can manage suppliers and their accounts, and create or submit requests. Cannot verify accounts or approve requests.</p></section></RoleShell>;
 }
 

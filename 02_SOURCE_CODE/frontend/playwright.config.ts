@@ -6,5 +6,5 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
-  use: { baseURL: process.env.E2E_URL ?? "http://localhost:5173", locale: "es-ES", screenshot: "only-on-failure" },
+  use: { baseURL: process.env.E2E_URL ?? "http://localhost:5173", locale: "en-GB", screenshot: "only-on-failure" },
 });

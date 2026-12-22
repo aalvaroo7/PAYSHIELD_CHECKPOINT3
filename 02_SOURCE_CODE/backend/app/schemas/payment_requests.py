@@ -20,7 +20,7 @@ def normalize_invoice_number(value: str) -> str:
 
 def require_alphanumeric(value: str) -> str:
     if not normalize_invoice_number(value):
-        raise ValueError("El número de factura debe contener letras o números.")
+        raise ValueError("The invoice number must contain letters or numbers.")
     return value
 
 
@@ -55,7 +55,7 @@ class PaymentRequestUpdate(StrictInput):
     @classmethod
     def reject_explicit_null(cls, value):
         if value is None:
-            raise ValueError("Este campo no puede quedar vacío.")
+            raise ValueError("This field cannot be empty.")
         return value
 
 

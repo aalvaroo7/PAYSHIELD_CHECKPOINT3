@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "./App";
 
-const OPERATOR = { id: "1", email: "operator@demo.local", full_name: "Operador Demo", role: "OPERATOR", organization_id: "1" };
+const OPERATOR = { id: "1", email: "operator@demo.local", full_name: "Operator Demo", role: "OPERATOR", organization_id: "1" };
 const SUMMARY = {
   drafts: 3, pending_approval: 14, blocked: 5, approved: 6, rejected: 7,
   pending_bank_accounts: 8, suppliers: 9, active_users: 10, audit_events: 11,
@@ -14,7 +14,7 @@ function mockApi(initialUser: typeof OPERATOR | null, loginStatus = 200) {
   let user = initialUser;
   const api = vi.fn<(url: string, options?: RequestInit) => Promise<Response>>(async (url) => {
     if (url.endsWith("/auth/login")) {
-      if (loginStatus !== 200) return Response.json({ detail: "Email o contraseña incorrectos" }, { status: loginStatus });
+      if (loginStatus !== 200) return Response.json({ detail: "Incorrect email or password" }, { status: loginStatus });
       user = OPERATOR;
       return Response.json(user);
     }
@@ -22,7 +22,7 @@ function mockApi(initialUser: typeof OPERATOR | null, loginStatus = 200) {
       user = null;
       return new Response(null, { status: 204 });
     }
-    if (!user) return Response.json({ detail: "No autenticado" }, { status: 401 });
+    if (!user) return Response.json({ detail: "Not authenticated" }, { status: 401 });
     return Response.json(url.endsWith("/auth/me") ? user : SUMMARY);
   });
   vi.stubGlobal("fetch", api);
@@ -40,9 +40,9 @@ async function fillLogin() {
   const email = await screen.findByLabelText("Email");
   await userEvent.clear(email);
   await userEvent.type(email, OPERATOR.email);
-  await userEvent.clear(screen.getByLabelText("Contraseña"));
-  await userEvent.type(screen.getByLabelText("Contraseña"), "una-clave-larga");
-  await userEvent.click(screen.getByRole("button", { name: /Identificarse/ }));
+  await userEvent.clear(screen.getByLabelText("Password"));
+  await userEvent.type(screen.getByLabelText("Password"), "a-long-password");
+  await userEvent.click(screen.getByRole("button", { name: /Sign in/ }));
 }
 
 test("entrar muestra el panel con las cifras del backend y no guarda nada en el navegador", async () => {
@@ -60,28 +60,28 @@ test("unas credenciales incorrectas muestran el motivo", async () => {
   render(<App />);
   await fillLogin();
 
-  expect((await screen.findByRole("alert")).textContent).toContain("Email o contraseña incorrectos");
+  expect((await screen.findByRole("alert")).textContent).toContain("Incorrect email or password");
 });
 
 test("la contraseña puede verse y volver a ocultarse", async () => {
   mockApi(null);
   render(<App />);
-  const input = await screen.findByLabelText("Contraseña");
+  const input = await screen.findByLabelText("Password");
 
   expect(input.getAttribute("type")).toBe("password");
-  await userEvent.click(screen.getByRole("button", { name: "Mostrar contraseña" }));
+  await userEvent.click(screen.getByRole("button", { name: "Show password" }));
   expect(input.getAttribute("type")).toBe("text");
-  await userEvent.click(screen.getByRole("button", { name: "Ocultar contraseña" }));
+  await userEvent.click(screen.getByRole("button", { name: "Hide password" }));
   expect(input.getAttribute("type")).toBe("password");
 });
 
 test("un rol no puede abrir una página que no le corresponde", async () => {
   mockApi(OPERATOR);
-  window.location.hash = "#/organizacion";
+  window.location.hash = "#/organization";
   render(<App />);
 
-  expect(await screen.findByRole("region", { name: "Resumen" })).toBeTruthy();
-  expect(screen.queryByRole("link", { name: "Organización" })).toBeNull();
+  expect(await screen.findByRole("region", { name: "Summary" })).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Organization" })).toBeNull();
 });
 
 test("una sesión caducada devuelve al inicio", async () => {
@@ -89,19 +89,19 @@ test("una sesión caducada devuelve al inicio", async () => {
   render(<App />);
   await screen.findByText("14");
 
-  api.mockImplementation(async () => Response.json({ detail: "No autenticado" }, { status: 401 }));
-  await userEvent.click(screen.getByRole("link", { name: "Solicitudes" }));
-  expect(await screen.findByRole("button", { name: /Identificarse/ })).toBeTruthy();
+  api.mockImplementation(async () => Response.json({ detail: "Not authenticated" }, { status: 401 }));
+  await userEvent.click(screen.getByRole("link", { name: "Requests" }));
+  expect(await screen.findByRole("button", { name: /Sign in/ })).toBeTruthy();
 });
 
 test("al volver a la pestaña se muestra a quien ha entrado desde otra", async () => {
   const api = mockApi(OPERATOR);
   render(<App />);
-  await screen.findByText("Operador Demo");
+  await screen.findByText("Operator Demo");
 
-  const approver = { ...OPERATOR, id: "2", full_name: "Aprobador Demo", role: "APPROVER" };
+  const approver = { ...OPERATOR, id: "2", full_name: "Approver Demo", role: "APPROVER" };
   api.mockImplementation(async (url) => Response.json(url.endsWith("/auth/me") ? approver : SUMMARY));
   window.dispatchEvent(new Event("focus"));
-  expect(await screen.findByText("Aprobador Demo")).toBeTruthy();
-  expect(screen.queryByText("Operador Demo")).toBeNull();
+  expect(await screen.findByText("Approver Demo")).toBeTruthy();
+  expect(screen.queryByText("Operator Demo")).toBeNull();
 });
