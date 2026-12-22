@@ -26,7 +26,7 @@ def approve_request(db: Session, actor: User, request_id: UUID, note: str | None
     """Record one approval. The request is evaluated again first: its supplier's account may have changed."""
     request = get_request(db, actor.organization_id, request_id, for_update=True)
     if request.status == BLOCKED:
-        raise ConflictError("PAYMENT_REQUEST_BLOCKED", "La solicitud está bloqueada y no puede aprobarse.")
+        raise ConflictError("PAYMENT_REQUEST_BLOCKED", "The request is blocked and cannot be approved.")
     _check_can_decide(actor, request, PENDING)
     assess_again(db, actor, request)
     if request.status == BLOCKED:
@@ -34,7 +34,7 @@ def approve_request(db: Session, actor: User, request_id: UUID, note: str | None
         db.commit()
         raise ConflictError(
             "PAYMENT_REQUEST_BLOCKED",
-            "La cuenta del proveedor ha cambiado desde el envío. La solicitud ha quedado bloqueada.",
+            "The supplier's account has changed since the request was submitted. The request has been blocked.",
         )
     _add_decision(request, actor, APPROVED, note)
     required = request.assessments[0].required_approvals
@@ -59,11 +59,11 @@ def reject_request(db: Session, actor: User, request_id: UUID, reason: str) -> P
 
 def _check_can_decide(actor: User, request: PaymentRequest, allowed_statuses: set[str]) -> None:
     if request.status not in allowed_statuses:
-        raise ConflictError("PAYMENT_REQUEST_NOT_PENDING", "La solicitud no está pendiente de una decisión.")
+        raise ConflictError("PAYMENT_REQUEST_NOT_PENDING", "The request is not awaiting a decision.")
     if request.created_by == actor.id:
-        raise ForbiddenError("SELF_APPROVAL_NOT_ALLOWED", "No puedes decidir sobre una solicitud que has creado.")
+        raise ForbiddenError("SELF_APPROVAL_NOT_ALLOWED", "You cannot decide on a request you created.")
     if any(decision.approver_id == actor.id for decision in request.decisions):
-        raise ConflictError("ALREADY_DECIDED", "Ya has aprobado esta solicitud. Debe decidir otra persona.")
+        raise ConflictError("ALREADY_DECIDED", "You have already approved this request. Someone else must decide.")
 
 
 def _add_decision(request: PaymentRequest, actor: User, decision: str, reason: str | None) -> None:

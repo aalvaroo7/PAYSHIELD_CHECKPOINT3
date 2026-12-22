@@ -17,71 +17,71 @@ type AuditEvent = {
 };
 
 const ENTITY_LABELS: Record<string, string> = {
-  supplier: "Proveedor",
-  supplier_bank_account: "Cuenta bancaria",
-  payment_request: "Solicitud",
-  user: "Usuario",
-  organization: "Organización",
+  supplier: "Supplier",
+  supplier_bank_account: "Bank account",
+  payment_request: "Request",
+  user: "User",
+  organization: "Organization",
 };
 
 const EVENT_LABELS: Record<string, string> = {
-  SUPPLIER_CREATED: "Alta de proveedor",
-  SUPPLIER_UPDATED: "Proveedor modificado",
-  SUPPLIER_BANK_ACCOUNT_CHANGED: "Cuenta bancaria cambiada",
-  SUPPLIER_BANK_ACCOUNT_VERIFIED: "Cuenta bancaria verificada",
-  BANK_ACCOUNT_REGISTERED: "Cuenta bancaria registrada",
-  BANK_ACCOUNT_VERIFIED: "Cuenta bancaria verificada",
-  BANK_ACCOUNT_REJECTED: "Cuenta bancaria rechazada",
-  PAYMENT_REQUEST_CREATED: "Borrador creado",
-  PAYMENT_REQUEST_UPDATED: "Borrador modificado",
-  PAYMENT_REQUEST_DUPLICATE_ATTEMPT: "Intento de factura duplicada",
-  PAYMENT_REQUEST_SUBMITTED: "Solicitud enviada",
-  PAYMENT_REQUEST_ASSESSED: "Riesgo evaluado",
-  PAYMENT_REQUEST_REASSESSED: "Riesgo reevaluado",
-  PAYMENT_REQUEST_BLOCKED: "Solicitud bloqueada",
-  PAYMENT_REQUEST_APPROVED: "Aprobación registrada",
-  PAYMENT_REQUEST_REJECTED: "Solicitud rechazada",
-  USER_CREATED: "Alta de usuario",
-  USER_DEACTIVATED: "Usuario desactivado",
-  USER_REACTIVATED: "Usuario reactivado",
-  APPROVAL_THRESHOLD_CHANGED: "Umbral de aprobación cambiado",
+  SUPPLIER_CREATED: "Supplier created",
+  SUPPLIER_UPDATED: "Supplier updated",
+  SUPPLIER_BANK_ACCOUNT_CHANGED: "Bank account changed",
+  SUPPLIER_BANK_ACCOUNT_VERIFIED: "Bank account verified",
+  BANK_ACCOUNT_REGISTERED: "Bank account registered",
+  BANK_ACCOUNT_VERIFIED: "Bank account verified",
+  BANK_ACCOUNT_REJECTED: "Bank account rejected",
+  PAYMENT_REQUEST_CREATED: "Draft created",
+  PAYMENT_REQUEST_UPDATED: "Draft updated",
+  PAYMENT_REQUEST_DUPLICATE_ATTEMPT: "Duplicate invoice attempt",
+  PAYMENT_REQUEST_SUBMITTED: "Request submitted",
+  PAYMENT_REQUEST_ASSESSED: "Risk assessed",
+  PAYMENT_REQUEST_REASSESSED: "Risk reassessed",
+  PAYMENT_REQUEST_BLOCKED: "Request blocked",
+  PAYMENT_REQUEST_APPROVED: "Approval recorded",
+  PAYMENT_REQUEST_REJECTED: "Request rejected",
+  USER_CREATED: "User created",
+  USER_DEACTIVATED: "User deactivated",
+  USER_REACTIVATED: "User reactivated",
+  APPROVAL_THRESHOLD_CHANGED: "Approval threshold changed",
 };
 
 /** Only these fields are shown: the rest are internal identifiers or repeat other columns. */
 const DETAIL_LABELS: Record<string, string> = {
-  supplier_code: "Código",
+  supplier_code: "Code",
   iban_masked: "IBAN",
   beneficiary_iban_masked: "IBAN",
   bank_iban_masked: "IBAN",
-  amount: "Importe (EUR)",
-  changed_fields: "Campos",
-  findings: "Motivos",
-  approval: "Aprobación n.º",
-  required_approvals: "Aprobaciones necesarias",
-  previous_status: "Estado anterior",
-  new_status: "Estado",
-  role: "Rol",
-  previous_threshold: "Umbral anterior (EUR)",
-  new_threshold: "Umbral nuevo (EUR)",
+  amount: "Amount (EUR)",
+  changed_fields: "Fields",
+  findings: "Reasons",
+  approval: "Approval no.",
+  required_approvals: "Approvals required",
+  previous_status: "Previous status",
+  new_status: "Status",
+  role: "Role",
+  previous_threshold: "Previous threshold (EUR)",
+  new_threshold: "New threshold (EUR)",
 };
 
 const VALUE_LABELS: Record<string, string> = {
   ...STATUS_LABELS,
-  UNVERIFIED_BANK_ACCOUNT: "cuenta sin verificar",
-  IBAN_MISMATCH: "IBAN distinto",
-  HIGH_AMOUNT: "importe alto",
-  legal_name: "nombre legal",
-  tax_id: "NIF/CIF",
+  UNVERIFIED_BANK_ACCOUNT: "unverified account",
+  IBAN_MISMATCH: "different IBAN",
+  HIGH_AMOUNT: "high amount",
+  legal_name: "legal name",
+  tax_id: "tax ID",
   contact_email: "email",
-  contact_phone: "teléfono",
-  is_active: "activo",
-  supplier_id: "proveedor",
-  invoice_number: "número de factura",
-  amount: "importe",
-  invoice_date: "fecha",
-  due_date: "vencimiento",
+  contact_phone: "phone",
+  is_active: "active",
+  supplier_id: "supplier",
+  invoice_number: "invoice number",
+  amount: "amount",
+  invoice_date: "date",
+  due_date: "due date",
   beneficiary_iban: "IBAN",
-  description: "descripción",
+  description: "description",
 };
 
 function describe(metadata: Record<string, unknown>): string {
@@ -112,7 +112,7 @@ export function AuditPage({ user, onLogout }: { user: RoleUser; onLogout: () => 
         setTotal(result.total);
       })
       .catch((requestError: unknown) => {
-        if (isCurrent) setError(requestError instanceof Error ? requestError.message : "No se pudo cargar el historial.");
+        if (isCurrent) setError(requestError instanceof Error ? requestError.message : "Could not load the history.");
       });
     return () => { isCurrent = false; };
   }, [query]);
@@ -121,24 +121,24 @@ export function AuditPage({ user, onLogout }: { user: RoleUser; onLogout: () => 
     setQuery((current) => ({ ...current, offset }));
   }
 
-  return <RoleShell user={user} onLogout={onLogout} className="payments-page" title="Auditoría" subtitle="Quién hizo qué y cuándo. El historial no puede modificarse ni borrarse desde la aplicación.">
+  return <RoleShell user={user} onLogout={onLogout} className="payments-page" title="Audit" subtitle="Who did what, and when. The history cannot be changed or deleted from the application.">
     <div className="suppliers-toolbar"><div className="payments-toolbar">
-      <label>Tipo<select value={query.entityType} onChange={(event) => setQuery({ entityType: event.target.value, offset: 0 })}>
-        <option value="">Todos</option>
+      <label>Type<select value={query.entityType} onChange={(event) => setQuery({ entityType: event.target.value, offset: 0 })}>
+        <option value="">All</option>
         {Object.entries(ENTITY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
     </div></div>
 
     {error && <p className="error-message" role="alert">{error}</p>}
-    {!error && events === null && <p className="suppliers-empty">Cargando historial…</p>}
-    {events?.length === 0 && <p className="suppliers-empty">No hay acciones registradas.</p>}
+    {!error && events === null && <p className="suppliers-empty">Loading history…</p>}
+    {events?.length === 0 && <p className="suppliers-empty">No actions recorded.</p>}
 
     {events !== null && events.length > 0 && <div className="suppliers-table-wrapper">
       <table className="suppliers-table">
-        <thead><tr><th>Fecha</th><th>Persona</th><th>Acción</th><th>Sobre</th><th>Detalle</th></tr></thead>
+        <thead><tr><th>Date</th><th>Person</th><th>Action</th><th>Subject</th><th>Details</th></tr></thead>
         <tbody>{events.map((event) => <tr key={event.id}>
-          <td>{new Date(event.created_at).toLocaleString("es-ES")}</td>
-          <td>{event.actor_name ?? "Sistema"}</td>
+          <td>{new Date(event.created_at).toLocaleString("en-GB")}</td>
+          <td>{event.actor_name ?? "System"}</td>
           <td>{EVENT_LABELS[event.event_type] ?? event.event_type}</td>
           <td className="entity">{event.entity_label ?? "—"}<small>{ENTITY_LABELS[event.entity_type] ?? event.entity_type}</small></td>
           <td>{describe(event.metadata) || "—"}</td>
@@ -147,9 +147,9 @@ export function AuditPage({ user, onLogout }: { user: RoleUser; onLogout: () => 
     </div>}
 
     {total > PAGE_SIZE && <div className="pagination">
-      <button className="secondary-button" disabled={query.offset === 0} onClick={() => goToOffset(query.offset - PAGE_SIZE)}>Anterior</button>
-      <span>{query.offset + 1}–{Math.min(query.offset + PAGE_SIZE, total)} de {total}</span>
-      <button className="secondary-button" disabled={query.offset + PAGE_SIZE >= total} onClick={() => goToOffset(query.offset + PAGE_SIZE)}>Siguiente</button>
+      <button className="secondary-button" disabled={query.offset === 0} onClick={() => goToOffset(query.offset - PAGE_SIZE)}>Previous</button>
+      <span>{query.offset + 1}–{Math.min(query.offset + PAGE_SIZE, total)} of {total}</span>
+      <button className="secondary-button" disabled={query.offset + PAGE_SIZE >= total} onClick={() => goToOffset(query.offset + PAGE_SIZE)}>Next</button>
     </div>}
   </RoleShell>;
 }

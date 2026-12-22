@@ -70,17 +70,17 @@ def handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResp
     for error in exc.errors():
         field = ".".join(str(part) for part in error["loc"][1:]) or "body"
         fields[field] = error["msg"].removeprefix("Value error, ")
-    return error_response(422, "VALIDATION_ERROR", "Revisa los datos introducidos.", {"fields": fields})
+    return error_response(422, "VALIDATION_ERROR", "Check the data entered.", {"fields": fields})
 
 
 def handle_data_error(_: Request, __: DataError) -> JSONResponse:
     """Values that PostgreSQL cannot store, such as null characters or numbers out of range."""
-    return error_response(422, "VALIDATION_ERROR", "Revisa los datos introducidos: hay un valor no admitido.")
+    return error_response(422, "VALIDATION_ERROR", "Check the data entered: one value is not allowed.")
 
 
 def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.error("Unexpected error: %s %s (%s)", request.method, request.url.path, type(exc).__name__)
-    return error_response(500, "INTERNAL_ERROR", "Se ha producido un error inesperado.")
+    return error_response(500, "INTERNAL_ERROR", "An unexpected error occurred.")
 
 
 async def reject_foreign_origins(request: Request, call_next):
@@ -88,7 +88,7 @@ async def reject_foreign_origins(request: Request, call_next):
     origin = request.headers.get("origin")
     own_origins = {FRONTEND_ORIGIN, f"{request.url.scheme}://{request.headers.get('host')}"}
     if request.method not in {"GET", "HEAD", "OPTIONS"} and origin is not None and origin not in own_origins:
-        return error_response(403, "FOREIGN_ORIGIN", "Origen no permitido.")
+        return error_response(403, "FOREIGN_ORIGIN", "Origin not allowed.")
     return await call_next(request)
 
 

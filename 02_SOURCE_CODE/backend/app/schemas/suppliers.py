@@ -47,7 +47,7 @@ class SupplierUpdate(StrictInput):
     @classmethod
     def reject_explicit_null(cls, value):
         if value is None:
-            raise ValueError("Este campo no puede quedar vacío.")
+            raise ValueError("This field cannot be empty.")
         return value
 
 

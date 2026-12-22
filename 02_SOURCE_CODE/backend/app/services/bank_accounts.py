@@ -34,7 +34,7 @@ def register_account(db: Session, actor: User, supplier: Supplier, data: BankAcc
     """Register a first account or request a change. `supplier` must be locked by the caller."""
     if supplier.account_with_status(PENDING_VERIFICATION) is not None:
         raise ConflictError(
-            "BANK_ACCOUNT_CHANGE_PENDING", "Ya hay una cuenta pendiente. Debe verificarse o rechazarse antes."
+            "BANK_ACCOUNT_CHANGE_PENDING", "There is already a pending account. It must be verified or rejected first."
         )
     account = add_pending_account(db, actor, supplier, data)
     db.commit()
@@ -50,12 +50,12 @@ def verify_account(
     """
     account = next((item for item in supplier.bank_accounts if item.id == account_id), None)
     if account is None:
-        raise NotFoundError("BANK_ACCOUNT_NOT_FOUND", "La cuenta bancaria no existe.")
+        raise NotFoundError("BANK_ACCOUNT_NOT_FOUND", "The bank account does not exist.")
     if account.status != PENDING_VERIFICATION:
-        raise ConflictError("BANK_ACCOUNT_NOT_PENDING", "La cuenta bancaria ya no está pendiente de verificación.")
+        raise ConflictError("BANK_ACCOUNT_NOT_PENDING", "The bank account is no longer pending verification.")
     if account.requested_by == actor.id:
         raise ForbiddenError(
-            "SELF_VERIFICATION_NOT_ALLOWED", "Otra persona debe verificar la cuenta bancaria que has registrado."
+            "SELF_VERIFICATION_NOT_ALLOWED", "Someone else must verify the bank account you registered."
         )
     metadata = {
         "supplier_id": str(supplier.id),

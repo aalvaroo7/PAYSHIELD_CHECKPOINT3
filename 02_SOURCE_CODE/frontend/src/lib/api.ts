@@ -13,8 +13,8 @@ function getErrorMessage(payload: ApiErrorPayload | null, status: number): strin
     return [payload.error.message, ...fields].join(" ");
   }
   if (typeof payload?.detail === "string") return payload.detail;
-  if (Array.isArray(payload?.detail)) return payload.detail.map((item) => item.msg ?? "Datos no válidos").join(". ");
-  return `No se pudo completar la operación (HTTP ${status})`;
+  if (Array.isArray(payload?.detail)) return payload.detail.map((item) => item.msg ?? "Invalid data").join(". ");
+  return `The operation could not be completed (HTTP ${status})`;
 }
 
 export async function apiRequest<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
@@ -31,7 +31,7 @@ export async function apiRequest<T>(path: string, options: { method?: string; bo
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new Error("No se pudo conectar con la API.");
+    throw new Error("Could not connect to the API.");
   }
 
   const payload: unknown = await response.json().catch(() => null);

@@ -52,7 +52,7 @@ def create_user(db: Session, actor: User, data: UserCreate) -> User:
     except IntegrityError as exc:
         db.rollback()
         # The email may belong to another organization: the message does not say where it is used.
-        raise ConflictError("EMAIL_NOT_AVAILABLE", "Ese email no está disponible.") from exc
+        raise ConflictError("EMAIL_NOT_AVAILABLE", "That email is not available.") from exc
     record_audit(db, actor, "USER_CREATED", USER, user.id, {"role": user.role})
     db.commit()
     return user
@@ -61,10 +61,10 @@ def create_user(db: Session, actor: User, data: UserCreate) -> User:
 def set_user_active(db: Session, actor: User, user_id: UUID, is_active: bool) -> User:
     user = db.scalar(select_in_organization(User, actor.organization_id).where(User.id == user_id).with_for_update())
     if user is None:
-        raise NotFoundError("USER_NOT_FOUND", "El usuario no existe.")
+        raise NotFoundError("USER_NOT_FOUND", "The user does not exist.")
     if user.id == actor.id:
         # It also guarantees that the organization is not left without administrators.
-        raise ForbiddenError("SELF_DEACTIVATION_NOT_ALLOWED", "No puedes cambiar el estado de tu propia cuenta.")
+        raise ForbiddenError("SELF_DEACTIVATION_NOT_ALLOWED", "You cannot change the status of your own account.")
     if user.is_active != is_active:
         user.is_active = is_active
         record_audit(db, actor, "USER_REACTIVATED" if is_active else "USER_DEACTIVATED", USER, user.id)

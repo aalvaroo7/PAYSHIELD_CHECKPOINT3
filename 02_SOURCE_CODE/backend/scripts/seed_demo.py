@@ -54,7 +54,7 @@ def seed_supplier(db: Session, operator: User, data: SupplierCreate, verifier: U
         verification = BankAccountVerification(
             result="VERIFIED",
             verification_method="KNOWN_CONTACT_CHANNEL",
-            note="Comprobación simulada para la demo.",
+            note="Simulated check for the demo.",
         )
         verify_account(db, verifier, supplier, supplier.bank_accounts[0].id, verification)
 
@@ -80,7 +80,7 @@ def seed_request(
         invoice_date=date(2026, 12, 1),
         due_date=date(2026, 12, 31),
         beneficiary_iban=iban,
-        description="Factura ficticia para la demo.",
+        description="Fictitious invoice for the demo.",
     )
     request = create_request(db, operator, data)
     if submit:
@@ -94,38 +94,38 @@ def seed_demo() -> None:
     try:
         demo = get_or_create_organization(db, "PayShield Demo")
         get_or_create_user(db, demo, "Admin Demo", "admin@demo.local", "ADMIN")
-        operator = get_or_create_user(db, demo, "Operador Demo", "operator@demo.local", "OPERATOR")
-        approver = get_or_create_user(db, demo, "Aprobador Demo", "approver@demo.local", "APPROVER")
+        operator = get_or_create_user(db, demo, "Operator Demo", "operator@demo.local", "OPERATOR")
+        approver = get_or_create_user(db, demo, "Approver Demo", "approver@demo.local", "APPROVER")
         # R04 needs two approvers other than the creator.
-        get_or_create_user(db, demo, "Segundo Aprobador Demo", "approver2@demo.local", "APPROVER")
+        get_or_create_user(db, demo, "Second Approver Demo", "approver2@demo.local", "APPROVER")
         get_or_create_user(db, demo, "Auditor Demo", "auditor@demo.local", "AUDITOR")
 
         # Second organization: shows that each company only sees its own data.
-        other = get_or_create_organization(db, "Otra Empresa Demo")
-        other_admin = get_or_create_user(db, other, "Admin Otra Empresa", "admin@otra.local", "ADMIN")
+        other = get_or_create_organization(db, "Other Company Demo")
+        other_admin = get_or_create_user(db, other, "Other Company Admin", "admin@otra.local", "ADMIN")
         db.commit()
 
         verified = SupplierCreate(
             supplier_code="SUP-001",
-            legal_name="Suministros Ficticios S.L.",
+            legal_name="Fictitious Supplies Ltd.",
             contact_email="contacto@suministros.invalid",
             bank_account=BankAccountCreate(
-                account_holder="Suministros Ficticios S.L.", iban="ES0000000000000000001234"
+                account_holder="Fictitious Supplies Ltd.", iban="ES0000000000000000001234"
             ),
         )
         unverified = SupplierCreate(
             supplier_code="SUP-002",
-            legal_name="Transportes Inventados S.A.",
+            legal_name="Made-up Transport Ltd.",
             contact_email="facturas@transportes.invalid",
             bank_account=BankAccountCreate(
-                account_holder="Transportes Inventados S.A.", iban="ES0000000000000000005678"
+                account_holder="Made-up Transport Ltd.", iban="ES0000000000000000005678"
             ),
         )
         foreign = SupplierCreate(
             supplier_code="SUP-001",
-            legal_name="Proveedor de Otra Empresa S.L.",
+            legal_name="Other Company Supplier Ltd.",
             bank_account=BankAccountCreate(
-                account_holder="Proveedor de Otra Empresa S.L.", iban="ES0000000000000000009999"
+                account_holder="Other Company Supplier Ltd.", iban="ES0000000000000000009999"
             ),
         )
         seed_supplier(db, operator, verified, verifier=approver)
@@ -141,10 +141,10 @@ def seed_demo() -> None:
         seed_request(db, operator, "SUP-002", "DEMO-005", "780.00", "ES0000000000000000005678")
         approved = seed_request(db, operator, "SUP-001", "DEMO-006", "450.00", "ES0000000000000000001234")
         if approved is not None:
-            approve_request(db, approver, approved.id, "Factura comprobada con el pedido.")
+            approve_request(db, approver, approved.id, "Invoice checked against the purchase order.")
         rejected = seed_request(db, operator, "SUP-001", "DEMO-007", "990.00", "ES0000000000000000001234")
         if rejected is not None:
-            reject_request(db, approver, rejected.id, "El servicio facturado no se ha recibido.")
+            reject_request(db, approver, rejected.id, "The invoiced service has not been received.")
     finally:
         db.close()
 

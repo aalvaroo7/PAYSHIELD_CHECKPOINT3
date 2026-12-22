@@ -12,7 +12,7 @@ def normalize_iban(value: str) -> str:
     iban = re.sub(r"\s", "", value).upper()
     expected_format = SPANISH_IBAN_FORMAT if iban.startswith("ES") else IBAN_FORMAT
     if not expected_format.fullmatch(iban):
-        raise ValueError("El formato del IBAN no es válido.")
+        raise ValueError("The IBAN format is not valid.")
     return iban
 
 

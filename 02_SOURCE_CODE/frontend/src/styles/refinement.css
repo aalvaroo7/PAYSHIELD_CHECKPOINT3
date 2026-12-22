@@ -76,7 +76,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   letter-spacing: .14em;
 }
 .hero-art::after {
-  content: "REVISAR\A ANTES DE\A APROBAR.";
+  content: "REVIEW\A BEFORE\A APPROVING.";
   white-space: pre;
   position: absolute;
   bottom: 2rem;

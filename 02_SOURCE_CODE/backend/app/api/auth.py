@@ -20,7 +20,7 @@ COOKIE_OPTIONS = {"httponly": True, "samesite": "strict", "secure": FRONTEND_ORI
 def login(payload: LoginRequest, response: Response, db: Annotated[Session, Depends(get_db)]) -> User:
     user = db.scalar(select(User).where(User.email == payload.email.lower()))
     if user is None or not verify_password(payload.password, user.password_hash) or not user.is_active:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Email o contraseña incorrectos")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password")
     token = create_access_token(user.id)
     response.set_cookie(SESSION_COOKIE, token, max_age=JWT_EXPIRE_MINUTES * 60, **COOKIE_OPTIONS)
     return user

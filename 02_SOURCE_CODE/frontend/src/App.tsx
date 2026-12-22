@@ -27,7 +27,7 @@ function LoginPanel({ onLogin }: { onLogin: (user: User) => void }) {
     try {
       onLogin(await apiRequest<User>("/auth/login", { method: "POST", body: { email, password } }));
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "No se pudo conectar con la API");
+      setError(requestError instanceof Error ? requestError.message : "Could not connect to the API");
     } finally {
       setIsLoading(false);
     }
@@ -35,30 +35,30 @@ function LoginPanel({ onLogin }: { onLogin: (user: User) => void }) {
 
   return <form id="login" className="login-panel" onSubmit={handleSubmit}>
     <div className="panel-mark">PS<span>·</span></div>
-    <p className="section-label">Acceso seguro</p>
-    <h2>Hola de nuevo.<br /><span>Identifícate.</span></h2>
-    <p className="panel-copy">Entra en tu espacio de control y continúa protegiendo cada decisión.</p>
+    <p className="section-label">Secure access</p>
+    <h2>Welcome back.<br /><span>Sign in.</span></h2>
+    <p className="panel-copy">Enter your control space and keep protecting every decision.</p>
     <label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-    <PasswordField label="Contraseña" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+    <PasswordField label="Password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
     {error && <p className="error-message" role="alert">{error}</p>}
-    <button className="login-button" disabled={isLoading}>{isLoading ? "Comprobando…" : "Identificarse"}<span>↗</span></button>
-    <p className="demo-hint">Demo local · operator@demo.local</p>
+    <button className="login-button" disabled={isLoading}>{isLoading ? "Checking…" : "Sign in"}<span>↗</span></button>
+    <p className="demo-hint">Local demo · operator@demo.local</p>
   </form>;
 }
 
 function WelcomePanel({ user }: { user: User }) {
   return <section id="login" className="login-panel">
     <div className="panel-mark">PS<span>·</span></div>
-    <p className="section-label">Sesión iniciada</p>
-    <h2>Hola,<br /><span>{user.full_name}.</span></h2>
-    <a className="login-button" href="#/panel">Ir a mi panel<span>↗</span></a>
+    <p className="section-label">Signed in</p>
+    <h2>Hello,<br /><span>{user.full_name}.</span></h2>
+    <a className="login-button" href="#/dashboard">Go to my dashboard<span>↗</span></a>
   </section>;
 }
 
 function LandingPage({ user, onLogin }: { user: User | null; onLogin: (user: User) => void }) {
   return <div className="landing-page">
-    <header className="topbar"><a className="brand" href="#top"><span className="brand-symbol">✦</span> payshield</a><nav><a href="#initiative">Nuestra iniciativa</a><a href="#about">Quiénes somos</a><a href="#contact">Contacto</a></nav><a className="topbar-cta" href={user ? "#/panel" : "#login"}>{user ? "Ir a mi panel" : "Identificarse"} <span>↗</span></a></header>
-    <main id="top"><section className="hero"><div className="hero-copy"><p className="section-label">Seguridad que avanza contigo</p><h1>El control<br /><em>empieza</em><br />por dentro.</h1><p className="hero-description">PayShield convierte tus procesos de pago en decisiones claras, trazables y protegidas.</p><div className="hero-actions"><a className="primary-cta" href={user ? "#/panel" : "#login"}>{user ? "Ir a mi panel" : "Comenzar ahora"} <span>↗</span></a><a className="text-cta" href="#initiative">Conoce la iniciativa <span>↓</span></a></div></div><div className="hero-art" aria-label="Panel visual de control de riesgo"><div className="art-glow" /><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="signal-card signal-main"><span className="signal-icon">✓</span><div><small>CONTROL ACTIVO</small><strong>Pago protegido</strong></div><b>98%</b></div><div className="signal-card signal-risk"><span className="signal-icon warning">!</span><div><small>REVISIÓN</small><strong>Señal detectada</strong></div></div><div className="art-word">TRUST<br /><span>BY DESIGN</span></div></div></section><section id="initiative" className="feature-strip"><div><span className="feature-number">01</span><strong>Claridad</strong><p>Decisiones que todo el equipo puede entender.</p></div><div><span className="feature-number">02</span><strong>Control</strong><p>Roles y responsabilidades en el lugar correcto.</p></div><div><span className="feature-number">03</span><strong>Confianza</strong><p>Una historia completa de cada acción.</p></div></section><section id="about" className="about-section"><p className="section-label">Nuestra iniciativa</p><h2>Pequeños equipos.<br /><em>Grandes controles.</em></h2><p>PayShield ayuda a las pymes a proteger sus pagos sin cambiar las herramientas que ya conocen.</p></section><section id="contact" className="contact-section"><span>¿Hablamos?</span><a href="mailto:hola@payshield.local">hola@payshield.local ↗</a></section>{user ? <WelcomePanel user={user} /> : <LoginPanel onLogin={onLogin} />}</main><footer>PAYSHIELD / CONTROL INTERNO PARA PAGOS SEGUROS <span>© 2026</span></footer>
+    <header className="topbar"><a className="brand" href="#top"><span className="brand-symbol">✦</span> payshield</a><nav><a href="#initiative">Our initiative</a><a href="#about">About us</a><a href="#contact">Contact</a></nav><a className="topbar-cta" href={user ? "#/dashboard" : "#login"}>{user ? "Go to my dashboard" : "Sign in"} <span>↗</span></a></header>
+    <main id="top"><section className="hero"><div className="hero-copy"><p className="section-label">Security that grows with you</p><h1>Control<br /><em>starts</em><br />from within.</h1><p className="hero-description">PayShield turns your payment processes into clear, traceable and protected decisions.</p><div className="hero-actions"><a className="primary-cta" href={user ? "#/dashboard" : "#login"}>{user ? "Go to my dashboard" : "Get started"} <span>↗</span></a><a className="text-cta" href="#initiative">Discover the initiative <span>↓</span></a></div></div><div className="hero-art" aria-label="Visual risk control panel"><div className="art-glow" /><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="signal-card signal-main"><span className="signal-icon">✓</span><div><small>ACTIVE CONTROL</small><strong>Protected payment</strong></div><b>98%</b></div><div className="signal-card signal-risk"><span className="signal-icon warning">!</span><div><small>REVIEW</small><strong>Signal detected</strong></div></div><div className="art-word">TRUST<br /><span>BY DESIGN</span></div></div></section><section id="initiative" className="feature-strip"><div><span className="feature-number">01</span><strong>Clarity</strong><p>Decisions the whole team can understand.</p></div><div><span className="feature-number">02</span><strong>Control</strong><p>Roles and responsibilities in the right place.</p></div><div><span className="feature-number">03</span><strong>Trust</strong><p>A complete history of every action.</p></div></section><section id="about" className="about-section"><p className="section-label">Our initiative</p><h2>Small teams.<br /><em>Strong controls.</em></h2><p>PayShield helps small businesses protect their payments without changing the tools they already know.</p></section><section id="contact" className="contact-section"><span>Let's talk.</span><a href="mailto:hello@payshield.local">hello@payshield.local ↗</a></section>{user ? <WelcomePanel user={user} /> : <LoginPanel onLogin={onLogin} />}</main><footer>PAYSHIELD / INTERNAL CONTROL FOR SAFE PAYMENTS <span>© 2026</span></footer>
   </div>;
 }
 
@@ -78,10 +78,10 @@ function useLocationHash(): string {
 
 function RolePage({ user, hash, onLogout }: { user: User; hash: string; onLogout: () => void }) {
   const commonProps = { user, onLogout };
-  if (hash === "#/proveedores") return <SuppliersPage {...commonProps} />;
-  if (hash === "#/solicitudes") return <PaymentsPage {...commonProps} />;
-  if (hash === "#/auditoria" && (user.role === "ADMIN" || user.role === "AUDITOR")) return <AuditPage {...commonProps} />;
-  if (hash === "#/organizacion" && user.role === "ADMIN") return <OrganizationPage {...commonProps} />;
+  if (hash === "#/suppliers") return <SuppliersPage {...commonProps} />;
+  if (hash === "#/requests") return <PaymentsPage {...commonProps} />;
+  if (hash === "#/audit" && (user.role === "ADMIN" || user.role === "AUDITOR")) return <AuditPage {...commonProps} />;
+  if (hash === "#/organization" && user.role === "ADMIN") return <OrganizationPage {...commonProps} />;
   if (user.role === "ADMIN") return <AdminPage {...commonProps} />;
   if (user.role === "APPROVER") return <ApproverPage {...commonProps} />;
   if (user.role === "AUDITOR") return <AuditorPage {...commonProps} />;
@@ -116,7 +116,7 @@ export function App() {
   }, []);
 
   function handleLogin(nextUser: User) {
-    window.location.hash = "#/panel";
+    window.location.hash = "#/dashboard";
     setUser(nextUser);
   }
 
@@ -125,7 +125,7 @@ export function App() {
       await apiRequest("/auth/logout", { method: "POST" });
     } catch {
       // The cookie is still there: do not pretend that the session is closed.
-      window.alert("No se pudo cerrar la sesión. Inténtalo de nuevo.");
+      window.alert("Could not sign out. Please try again.");
       return;
     }
     setUser(null);
@@ -133,7 +133,7 @@ export function App() {
   }
 
   if (isChecking) return <div className="landing-page session-check" aria-busy="true" />;
-  const isLanding = hash === "#/inicio" || (hash !== "" && !hash.startsWith("#/"));
+  const isLanding = hash === "#/home" || (hash !== "" && !hash.startsWith("#/"));
   return user && !isLanding
     ? <RolePage key={user.id} user={user} hash={hash} onLogout={handleLogout} />
     : <LandingPage user={user} onLogin={handleLogin} />;
